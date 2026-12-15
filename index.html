@@ -1,0 +1,3399 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>汉越消消乐 · SINO-VIET MATCH</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+SC:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-game: 'Fredoka', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: var(--font-game);
+      background: #EED9B7;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .game-shell {
+      position: relative;
+      width: 100%;
+      max-width: 440px;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6px 8px 6px;
+      box-shadow: 0 0 32px rgba(74, 37, 6, 0.25);
+    }
+
+    .wood-plaque {
+      background: linear-gradient(180deg, #FDF4E3 0%, #F2DFC1 100%);
+      border: 2.5px solid #8A5828;
+      border-radius: 13px;
+      box-shadow: 0 3px 0 #6B401A, inset 0 1px 0 #FFFFFF;
+    }
+
+    .title-bubble {
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      text-shadow:
+        -1.5px -1.5px 0 #5C2E0E,
+         1.5px -1.5px 0 #5C2E0E,
+        -1.5px  1.5px 0 #5C2E0E,
+         1.5px  1.5px 0 #5C2E0E,
+         0px    3px   0 #431F07;
+    }
+
+    .mission-card {
+      background: linear-gradient(180deg, #FCF3E1 0%, #F1DEC0 100%);
+      border: 2.5px solid #8A5828;
+      border-radius: 14px;
+      box-shadow: 0 3px 0 #6B401A, inset 0 1px 0 #FFFFFF;
+    }
+
+    .mission-tab {
+      background: linear-gradient(180deg, #D59854 0%, #B37230 100%);
+      border: 2px solid #75461B;
+      border-bottom: none;
+      border-radius: 9px 9px 0 0;
+      color: #FFFDF7;
+      text-shadow: 0 1px 1px #5A3210;
+    }
+
+    .bamboo-frame {
+      position: relative;
+      background: linear-gradient(180deg, #7A5434 0%, #634125 100%);
+      border: 5px solid #B6894C;
+      border-radius: 16px;
+      padding: 6px;
+      box-shadow:
+        0 5px 0 #5B3B1E,
+        inset 0 3px 8px rgba(32, 18, 6, 0.55),
+        0 0 0 2px #6B4722;
+    }
+
+    .bamboo-node {
+      position: absolute;
+      width: 13px;
+      height: 13px;
+      background: radial-gradient(circle at 35% 35%, #E7C68B, #A47336);
+      border: 2px solid #63401D;
+      border-radius: 4px;
+      z-index: 5;
+    }
+    .bamboo-node.tl { top: -6px; left: -6px; }
+    .bamboo-node.tr { top: -6px; right: -6px; }
+    .bamboo-node.bl { bottom: -6px; left: -6px; }
+    .bamboo-node.br { bottom: -6px; right: -6px; }
+
+    .board-slot {
+      background: rgba(45, 27, 13, 0.36);
+      border-radius: 10px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .candy-tile {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 9px;
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 3px;
+      cursor: pointer;
+      transition: transform 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.3), filter 0.12s ease;
+      overflow: hidden;
+    }
+
+    .candy-tile::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 6%;
+      width: 88%;
+      height: 34%;
+      border-radius: 8px 8px 12px 12px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.05) 100%);
+      pointer-events: none;
+    }
+
+    .candy-tile:active {
+      transform: translateY(3px) scale(0.95);
+    }
+
+    .candy-tile.selected {
+      transform: translateY(-2px) scale(1.05);
+      z-index: 15;
+      box-shadow:
+        0 0 0 3px #FFFDF0,
+        0 0 15px 4px #FDE047,
+        0 5px 0 rgba(40, 20, 5, 0.45) !important;
+    }
+
+    .candy-tile.hint-glow {
+      animation: hintPulse 0.8s infinite alternate;
+      z-index: 14;
+    }
+
+    @keyframes hintPulse {
+      from { transform: scale(1); box-shadow: 0 0 0 2.5px #FEF08A, 0 0 12px #38BDF8; }
+      to { transform: scale(1.06); box-shadow: 0 0 0 3.5px #FFFFFF, 0 0 20px #F472B6; }
+    }
+
+    @keyframes tileShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px) rotate(-2deg); }
+      40% { transform: translateX(6px) rotate(2deg); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .tile-shake {
+      animation: tileShake 0.34s ease;
+    }
+
+    @keyframes tileDropIn {
+      from { transform: translateY(-22px) scale(0.9); opacity: 0.4; }
+      to { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .tile-drop {
+      animation: tileDropIn 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    }
+
+    @keyframes specialSpinPulse {
+      0%, 100% { transform: scale(1) rotate(-1deg); box-shadow: 0 0 0 2.5px #FEF08A, 0 0 14px #F59E0B; }
+      50% { transform: scale(1.05) rotate(1.5deg); box-shadow: 0 0 0 3px #FFFFFF, 0 0 22px #38BDF8; }
+    }
+    .special-tile-anim {
+      animation: specialSpinPulse 1.1s infinite ease-in-out;
+    }
+
+    @keyframes blindWave {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.18); }
+    }
+    .blind-speaker-pulse {
+      animation: blindWave 1.2s infinite ease-in-out;
+    }
+
+    .tile-word-text {
+      color: #FFFFFF;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.06;
+      word-break: break-word;
+      text-shadow:
+        -1.2px -1.2px 0 rgba(35, 18, 6, 0.88),
+         1.2px -1.2px 0 rgba(35, 18, 6, 0.88),
+        -1.2px  1.2px 0 rgba(35, 18, 6, 0.88),
+         1.2px  1.2px 0 rgba(35, 18, 6, 0.88),
+         0px    2px   0 rgba(25, 12, 4, 0.78);
+      z-index: 2;
+    }
+
+    .tile-pinyin-text {
+      color: #FEF08A;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1;
+      text-shadow: 0 1px 2px rgba(25, 12, 4, 0.95);
+      z-index: 2;
+    }
+
+    /* 10 Glossy Candy Palettes */
+    .pal-0 { background: linear-gradient(180deg, #38D2DF 0%, #1597A8 100%); box-shadow: 0 4px 0 #0D6673; }
+    .pal-1 { background: linear-gradient(180deg, #FFD84D 0%, #E89F15 100%); box-shadow: 0 4px 0 #9E6607; }
+    .pal-2 { background: linear-gradient(180deg, #FF758F 0%, #DB3A5B 100%); box-shadow: 0 4px 0 #8F1D36; }
+    .pal-3 { background: linear-gradient(180deg, #5CE07B 0%, #24A346 100%); box-shadow: 0 4px 0 #14692B; }
+    .pal-4 { background: linear-gradient(180deg, #5CB4FF 0%, #2478DB 100%); box-shadow: 0 4px 0 #154B8F; }
+    .pal-5 { background: linear-gradient(180deg, #B57BFF 0%, #7C3AED 100%); box-shadow: 0 4px 0 #4E1FA3; }
+    .pal-6 { background: linear-gradient(180deg, #FFA347 0%, #E06614 100%); box-shadow: 0 4px 0 #943E06; }
+    .pal-7 { background: linear-gradient(180deg, #4CE6B8 0%, #16A37A 100%); box-shadow: 0 4px 0 #0C664C; }
+    .pal-8 { background: linear-gradient(180deg, #FF85C0 0%, #D63384 100%); box-shadow: 0 4px 0 #8A1952; }
+    .pal-9 { background: linear-gradient(180deg, #818CF8 0%, #4F46E5 100%); box-shadow: 0 4px 0 #312A99; }
+
+    /* Special Combo & Trap Palettes */
+    .pal-lightning { background: linear-gradient(180deg, #38BDF8 0%, #0284C7 55%, #FACC15 100%); box-shadow: 0 4px 0 #0369A1; }
+    .pal-bomb { background: linear-gradient(180deg, #F97316 0%, #DC2626 70%, #7F1D1D 100%); box-shadow: 0 4px 0 #7F1D1D; }
+    .pal-trap { background: linear-gradient(180deg, #A855F7 0%, #6D28D9 100%); box-shadow: 0 4px 0 #4C1D95; }
+
+    .wood-tray {
+      background: linear-gradient(180deg, #D9A970 0%, #B47E44 100%);
+      border: 2.5px solid #784B21;
+      border-radius: 14px;
+      box-shadow: 0 4px 0 #5C3714, inset 0 1.5px 0 #F5D7B0;
+    }
+
+    .power-btn {
+      background: linear-gradient(180deg, #FDF6E9 0%, #EAD5B5 100%);
+      border: 2px solid #8A5828;
+      border-radius: 10px;
+      box-shadow: 0 3px 0 #6B401A;
+      transition: transform 0.1s ease;
+    }
+    .power-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #6B401A;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div class="game-shell" id="game-shell">
+    <!-- ==================== HAND-DRAWN VIETNAM STREET MARKET SVG BACKDROP ==================== -->
+    <svg class="absolute inset-0 w-full h-full pointer-events-none z-0" viewBox="0 0 440 860" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#87CEEB"/>
+          <stop offset="45%" stop-color="#CBEBFA"/>
+          <stop offset="100%" stop-color="#F7E4C6"/>
+        </linearGradient>
+        <linearGradient id="streetGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E7C89E"/>
+          <stop offset="100%" stop-color="#CFA472"/>
+        </linearGradient>
+      </defs>
+      <rect width="440" height="860" fill="url(#skyGrad)"/>
+      <ellipse cx="95" cy="95" rx="68" ry="22" fill="#FFFFFF" opacity="0.72"/>
+      <ellipse cx="345" cy="112" rx="75" ry="24" fill="#FFFFFF" opacity="0.68"/>
+      <!-- Left Ochre Colonial Shophouse -->
+      <rect x="-12" y="135" width="115" height="580" fill="#F2C97D" stroke="#B6803A" stroke-width="2"/>
+      <polygon points="-18,135 52,88 112,135" fill="#C95B3C" stroke="#85331D" stroke-width="2"/>
+      <rect x="14" y="175" width="44" height="68" rx="4" fill="#4E6E58" stroke="#364D3D" stroke-width="2"/>
+      <rect x="14" y="280" width="44" height="68" rx="4" fill="#4E6E58" stroke="#364D3D" stroke-width="2"/>
+      <!-- Right Ochre Colonial Shophouse -->
+      <rect x="337" y="145" width="115" height="570" fill="#EFC06E" stroke="#B6803A" stroke-width="2"/>
+      <polygon points="330,145 390,95 458,145" fill="#C95B3C" stroke="#85331D" stroke-width="2"/>
+      <rect x="374" y="185" width="44" height="68" rx="4" fill="#4E6E58" stroke="#364D3D" stroke-width="2"/>
+      <rect x="374" y="290" width="44" height="68" rx="4" fill="#4E6E58" stroke="#364D3D" stroke-width="2"/>
+      <!-- Hanging Red Lanterns -->
+      <line x1="48" y1="135" x2="48" y2="162" stroke="#78350F" stroke-width="2"/>
+      <ellipse cx="48" cy="174" rx="13" ry="16" fill="#EF4444" stroke="#991B1B" stroke-width="2"/>
+      <line x1="392" y1="145" x2="392" y2="172" stroke="#78350F" stroke-width="2"/>
+      <ellipse cx="392" cy="184" rx="13" ry="16" fill="#EF4444" stroke="#991B1B" stroke-width="2"/>
+      <!-- Fruit Stalls & Street -->
+      <rect x="0" y="680" width="440" height="180" fill="url(#streetGrad)"/>
+      <rect x="6" y="618" width="54" height="50" rx="4" fill="#B45309" stroke="#78350F" stroke-width="2"/>
+      <circle cx="20" cy="613" r="9" fill="#F59E0B"/>
+      <circle cx="36" cy="612" r="9" fill="#EF4444"/>
+      <circle cx="50" cy="614" r="8" fill="#22C55E"/>
+      <rect x="380" y="620" width="54" height="50" rx="4" fill="#B45309" stroke="#78350F" stroke-width="2"/>
+      <circle cx="394" cy="615" r="9" fill="#FACC15"/>
+      <circle cx="410" cy="613" r="9" fill="#F97316"/>
+      <circle cx="424" cy="615" r="8" fill="#10B981"/>
+      <!-- Greenery Bushes -->
+      <circle cx="15" cy="745" r="46" fill="#5E9C48" opacity="0.88"/>
+      <circle cx="48" cy="765" r="34" fill="#77B858" opacity="0.9"/>
+      <circle cx="425" cy="745" r="48" fill="#5E9C48" opacity="0.88"/>
+      <circle cx="390" cy="768" r="35" fill="#77B858" opacity="0.9"/>
+    </svg>
+
+    <!-- Particle & Lightning FX Canvas Overlay -->
+    <canvas id="fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-30"></canvas>
+
+    <!-- TTS Fallback Toast Banner -->
+    <div id="tts-toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-3 py-1 rounded-full bg-[#4A2506]/95 border border-[#FDE047] text-[11px] font-black text-[#FFFBEB] shadow-lg whitespace-nowrap pointer-events-none">
+      🔊 <span id="tts-toast-text"></span>
+    </div>
+
+    <!-- ==================== 1. TOP HUD BAR ==================== -->
+    <header class="relative z-10 grid grid-cols-[1fr_auto_1fr] items-start gap-1">
+      <!-- Left Wooden Plaque: Level Title, CEFR Tier Badge & 3-Star Bar -->
+      <button onclick="openMapModal()" class="wood-plaque px-2 py-1 text-left active:scale-95 transition min-w-0">
+        <div class="flex items-center justify-between gap-1">
+          <span id="hud-level-badge" class="text-[10.5px] font-black text-[#4A2506] truncate">关卡 01</span>
+          <span id="hud-map-trigger" class="text-[9px] font-black text-[#B45309] shrink-0 whitespace-nowrap">选关 ▼</span>
+        </div>
+        <div id="hud-stage-title" class="text-[9px] font-bold text-[#7C4A1E] truncate leading-tight">日常问候 · 新手村 A1</div>
+        <div class="mt-1 relative h-3 bg-[#D4B48C] rounded-full border border-[#8A5828] p-0.5 flex items-center">
+          <div id="hud-star-fill" class="h-full rounded-full bg-gradient-to-r from-[#FACC15] to-[#F59E0B] transition-all duration-300" style="width: 15%;"></div>
+          <div class="absolute inset-0 flex items-center justify-around text-[9px] leading-none pointer-events-none">
+            <span id="star-icon-1">⭐</span>
+            <span id="star-icon-2" class="opacity-40">⭐</span>
+            <span id="star-icon-3" class="opacity-40">⭐</span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Center Colorful Bubble Ribbon Banner -->
+      <div class="flex flex-col items-center pt-0.5 shrink-0">
+        <div id="banner-main-title" class="title-bubble text-[18px] leading-none flex items-center">
+          <span class="text-[#FDE047]">汉</span>
+          <span class="text-[#5EEAD4]">越</span>
+          <span class="text-[#FCA5A5]">消</span>
+          <span class="text-[#93C5FD]">消</span>
+          <span class="text-[#FDBA74]">乐</span>
+        </div>
+        <div class="mt-0.5 px-2 py-0.5 bg-gradient-to-b from-[#DC2626] to-[#991B1B] border border-[#FDE047] rounded-md shadow-xs">
+          <span id="banner-sub-title" class="block text-[7.5px] font-black text-[#FFFBEB] tracking-wider leading-none">SINO-VIET MATCH</span>
+        </div>
+      </div>
+
+      <!-- Right Wooden Plaque: Score, Moves/Timer, Hearts & Single-Row Controls -->
+      <div class="flex flex-col items-end gap-1 min-w-0">
+        <div class="wood-plaque w-full px-1.5 py-1 text-center">
+          <div id="hud-score-label" class="text-[8px] font-extrabold text-[#6E3E14] leading-none whitespace-nowrap">得分 / Điểm</div>
+          <div id="hud-score" class="text-[13.5px] font-black text-[#4A2506] leading-tight tabular-nums">0</div>
+          <div class="mt-0.5 pt-0.5 border-t border-[#D7BC94] flex items-center justify-around text-[9px] font-black text-[#4A2506]">
+            <span class="inline-flex items-center gap-0.5 whitespace-nowrap">
+              <span id="hud-moves-label">步数</span>
+              <span id="hud-moves" class="tabular-nums text-[#B45309]">30</span>
+            </span>
+            <span class="inline-flex items-center gap-0.5 whitespace-nowrap">
+              <span>❤️</span>
+              <span id="hud-hearts" class="tabular-nums">5</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Compact Single-Row Toolbar -->
+        <div class="flex items-center justify-end gap-1 w-full">
+          <button onclick="toggleLearningDirection()" id="btn-direction" class="h-5 px-1.5 rounded-full bg-[#FEF08A] border-[1.5px] border-[#8A5828] inline-flex items-center gap-0.5 text-[9px] font-black text-[#4A2506] whitespace-nowrap shrink-0 active:scale-90 transition" title="切换中越双向模式">
+            <span id="dir-badge">🇨🇳→🇻🇳</span>
+          </button>
+          <button onclick="toggleAidMode()" id="btn-aid" class="h-5 px-1.5 rounded-full bg-[#FDF5E6] border-[1.5px] border-[#8A5828] inline-flex items-center gap-0.5 text-[8.5px] font-black text-[#4A2506] whitespace-nowrap shrink-0 active:scale-90 transition">
+            <span id="aid-label">色标开</span>
+          </button>
+          <button onclick="toggleMute()" id="btn-mute" class="w-5 h-5 rounded-full bg-[#FDF5E6] border-[1.5px] border-[#8A5828] inline-flex items-center justify-center text-[9.5px] shrink-0 active:scale-90 transition">
+            🔊
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 2. TARGET MISSION / BOSS / SENTENCE CARD ==================== -->
+    <section class="relative z-10 pt-3.5">
+      <button onclick="openQuickPreviewModal()" id="btn-word-preview" class="absolute top-0 left-2 px-2 py-0.5 rounded-t-xl bg-[#FEF08A] border-2 border-b-0 border-[#8A5828] text-[9px] font-black text-[#4A2506] z-10 flex items-center gap-1 whitespace-nowrap active:scale-95 transition">
+        <span>👂</span>
+        <span id="preview-tab-label">本关新词</span>
+      </button>
+      <div id="mission-mode-badge" class="mission-tab absolute top-0 right-2 px-2 py-0.5 text-[8.5px] font-black tracking-wide z-10 whitespace-nowrap">
+        消除目标 / TARGETS
+      </div>
+
+      <div class="mission-card px-2 py-1.5 flex items-center gap-2">
+        <!-- Conical-Hat Owl Vendor with Coffee & Fruit Cart / BOSS Avatar -->
+        <div id="mascot-box" class="w-[64px] h-[60px] shrink-0 flex items-center justify-center"></div>
+
+        <!-- Live Target Counters & Instructions -->
+        <div class="flex-1 min-w-0 flex flex-col gap-1">
+          <!-- Boss HP Bar (Levels 17 & 18) -->
+          <div id="boss-hp-wrap" class="hidden">
+            <div class="flex items-center justify-between text-[9.5px] font-black text-[#991B1B]">
+              <span id="boss-name-label" class="truncate">🍜 街头BOSS</span>
+              <span id="boss-round-label" class="shrink-0">1/3</span>
+            </div>
+            <div class="mt-0.5 h-2.5 bg-[#FECACA] rounded-full border border-[#991B1B] overflow-hidden">
+              <div id="boss-hp-fill" class="h-full bg-gradient-to-r from-[#EF4444] to-[#B91C1C] rounded-full transition-all duration-300" style="width: 100%;"></div>
+            </div>
+          </div>
+
+          <!-- Target Pair Pills -->
+          <div id="target-pills-row" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+
+          <!-- Primary & Secondary Instruction Lines -->
+          <div id="mission-line-1" class="text-[10.5px] font-black text-[#4A2506] leading-tight truncate">
+            配对汉字与对应越南语词块消除！
+          </div>
+          <div id="mission-line-2" class="text-[9px] font-bold text-[#7C4A1E] leading-tight truncate">
+            Ghép cặp từ Hán-Việt để nổ!
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Slot Sentence Assembly Tray (Levels 12, 16, 17, 18) -->
+      <div id="sentence-tray" class="hidden mt-1 wood-plaque px-2 py-1 flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-1 flex-1 min-w-0" id="sentence-slots"></div>
+        <button onclick="clearSentenceTray()" id="btn-tray-undo" class="px-2 py-1 rounded-lg bg-[#FEE2E2] border border-[#DC2626] text-[9px] font-black text-[#991B1B] shrink-0 whitespace-nowrap active:scale-90 transition">
+          退格
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. BAMBOO-FRAMED 3D CANDY BOARD ==================== -->
+    <main class="relative z-10 flex-1 flex items-center justify-center my-1 min-h-0">
+      <div class="bamboo-frame w-full h-full max-h-[420px] flex items-center justify-center">
+        <span class="bamboo-node tl"></span>
+        <span class="bamboo-node tr"></span>
+        <span class="bamboo-node bl"></span>
+        <span class="bamboo-node br"></span>
+
+        <div id="board-grid" class="w-full h-full grid gap-1.5"></div>
+      </div>
+    </main>
+
+    <!-- ==================== 4. BOTTOM WOODEN TOOL TRAY ==================== -->
+    <section class="relative z-10 wood-tray px-2 py-1">
+      <div class="grid grid-cols-4 gap-1.5">
+        <button onclick="useHint()" class="power-btn py-1 flex flex-col items-center justify-center relative">
+          <span id="badge-hint" class="absolute -top-1.5 -right-1 px-1.5 rounded-full bg-[#EF4444] border border-white text-[8px] font-black text-white leading-tight">∞</span>
+          <span class="text-[15px] leading-none">🔍</span>
+          <span id="tool-hint-lbl" class="text-[8.5px] font-black text-[#4A2506] mt-0.5 whitespace-nowrap">提示 / Hint</span>
+        </button>
+
+        <button onclick="speakCurrentTargetAudio()" class="power-btn py-1 flex flex-col items-center justify-center relative">
+          <span class="text-[15px] leading-none">🔊</span>
+          <span id="tool-listen-lbl" class="text-[8.5px] font-black text-[#4A2506] mt-0.5 whitespace-nowrap">朗读 / Listen</span>
+        </button>
+
+        <button onclick="useShuffle()" class="power-btn py-1 flex flex-col items-center justify-center relative">
+          <span id="badge-shuffle" class="absolute -top-1.5 -right-1 px-1.5 rounded-full bg-[#EF4444] border border-white text-[8px] font-black text-white leading-tight">3</span>
+          <span class="text-[15px] leading-none">🔀</span>
+          <span id="tool-shuffle-lbl" class="text-[8.5px] font-black text-[#4A2506] mt-0.5 whitespace-nowrap">洗牌 / Shuffle</span>
+        </button>
+
+        <button onclick="useBlast()" class="power-btn py-1 flex flex-col items-center justify-center relative">
+          <span id="badge-blast" class="absolute -top-1.5 -right-1 px-1.5 rounded-full bg-[#EF4444] border border-white text-[8px] font-black text-white leading-tight">2</span>
+          <span class="text-[15px] leading-none">🚀</span>
+          <span id="tool-blast-lbl" class="text-[8.5px] font-black text-[#4A2506] mt-0.5 whitespace-nowrap">炸弹 / Blast</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 5. BOTTOM FOOTER PROGRESS BAR ==================== -->
+    <footer class="relative z-10 mt-1 wood-plaque px-1.5 py-1 flex items-center justify-between gap-1">
+      <div class="flex items-center gap-1 flex-1 min-w-0">
+        <span class="text-[16px] shrink-0">🧰</span>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between text-[8.5px] font-black text-[#4A2506]">
+            <span id="combo-hint-text" class="truncate">连击×3 刷出闪电/炸弹</span>
+            <span id="hud-combo" class="px-1 rounded bg-[#FEF08A] border border-[#8A5828] text-[#B45309] shrink-0 ml-0.5">×1</span>
+          </div>
+          <div class="mt-0.5 h-1.5 bg-[#D4B48C] rounded-full border border-[#8A5828] overflow-hidden">
+            <div id="hud-combo-bar" class="h-full bg-gradient-to-r from-[#22C55E] via-[#FACC15] to-[#EF4444] transition-all duration-200" style="width: 15%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="openMapModal()" class="px-1.5 py-1 rounded-lg bg-[#FDF6E9] border-[1.5px] border-[#8A5828] flex items-center gap-0.5 shrink-0 active:scale-95 transition">
+        <span class="text-[11px]">🗺️</span>
+        <span id="footer-map-lbl" class="text-[8.5px] font-black text-[#4A2506] whitespace-nowrap">选关</span>
+      </button>
+
+      <button onclick="openToneGuideModal()" class="px-1.5 py-1 rounded-lg bg-[#FDF6E9] border-[1.5px] border-[#8A5828] flex items-center gap-0.5 shrink-0 active:scale-95 transition">
+        <span class="text-[11px]">💡</span>
+        <span id="footer-guide-lbl" class="text-[8.5px] font-black text-[#4A2506] whitespace-nowrap">小抄</span>
+      </button>
+
+      <button onclick="openNotebookModal()" class="relative px-1.5 py-1 rounded-lg bg-[#FDF6E9] border-[1.5px] border-[#8A5828] flex items-center gap-0.5 shrink-0 active:scale-95 transition">
+        <span id="notebook-badge" class="hidden absolute -top-1.5 -right-1 px-1 rounded-full bg-[#DC2626] border border-white text-[8px] font-black text-white">0</span>
+        <span class="text-[11px]">📒</span>
+        <span id="footer-notes-lbl" class="text-[8.5px] font-black text-[#4A2506] whitespace-nowrap">错题本</span>
+      </button>
+    </footer>
+
+    <!-- ==================== MODAL 1: QUICK PREVIEW / COGNATE DECODER ==================== -->
+    <div id="modal-preview" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="wood-plaque w-full max-w-[395px] p-4 flex flex-col gap-3 max-h-[82dvh]">
+        <div class="flex items-center justify-between border-b-2 border-[#D7BC94] pb-2">
+          <div>
+            <h3 id="preview-modal-title" class="text-[14.5px] font-black text-[#4A2506]">👂 本关新词速览</h3>
+            <p id="preview-modal-sub" class="text-[10.5px] font-bold text-[#7C4A1E]">点击喇叭试听读音与汉越同源线索</p>
+          </div>
+          <button onclick="closeModal('modal-preview')" class="w-7 h-7 rounded-full bg-[#E5C9A3] border border-[#8A5828] font-black text-[#4A2506]">✕</button>
+        </div>
+        <div id="preview-word-list" class="flex-1 overflow-y-auto flex flex-col gap-2 pr-0.5"></div>
+        <button onclick="closeModal('modal-preview')" id="preview-start-btn" class="w-full py-2.5 rounded-xl bg-gradient-to-b from-[#22C55E] to-[#15803D] border-2 border-[#14532D] text-white font-black text-[13.5px] shadow-md active:scale-98 transition">
+          开始挑战！ / Bắt đầu!
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 2: 4-TIER CEFR A1-B2 STAGE MAP (18 LEVELS) ==================== -->
+    <div id="modal-map" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="wood-plaque w-full max-w-[405px] p-4 flex flex-col gap-2.5 max-h-[86dvh]">
+        <div class="flex items-center justify-between border-b-2 border-[#D7BC94] pb-2">
+          <div>
+            <h3 id="map-modal-title" class="text-[14.5px] font-black text-[#4A2506]">🗺️ CEFR A1→B2 四阶全图 · 18大实战关</h3>
+            <p id="map-mastered-summary" class="text-[10px] font-bold text-[#059669]">已掌握：0 / 2,000 词大纲</p>
+          </div>
+          <button onclick="closeModal('modal-map')" class="w-7 h-7 rounded-full bg-[#E5C9A3] border border-[#8A5828] font-black text-[#4A2506]">✕</button>
+        </div>
+        <div id="map-stages-list" class="flex-1 overflow-y-auto flex flex-col gap-2 pr-0.5"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 3: TONE & SINO-VIET COGNATE CHEAT SHEET ==================== -->
+    <div id="modal-guide" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="wood-plaque w-full max-w-[400px] p-4 flex flex-col gap-2.5 max-h-[84dvh]">
+        <div class="flex items-center justify-between border-b-2 border-[#D7BC94] pb-2">
+          <div>
+            <h3 id="guide-modal-title" class="text-[14.5px] font-black text-[#4A2506]">💡 声调轨迹与汉越同源小抄</h3>
+            <p id="guide-modal-sub" class="text-[10px] font-bold text-[#7C4A1E]">点击任意音节听真实声调对比</p>
+          </div>
+          <button onclick="closeModal('modal-guide')" class="w-7 h-7 rounded-full bg-[#E5C9A3] border border-[#8A5828] font-black text-[#4A2506]">✕</button>
+        </div>
+        <div id="guide-content-list" class="flex-1 overflow-y-auto flex flex-col gap-2 pr-0.5"></div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 4: MISTAKE NOTEBOOK ==================== -->
+    <div id="modal-notebook" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="wood-plaque w-full max-w-[395px] p-4 flex flex-col gap-3 max-h-[82dvh]">
+        <div class="flex items-center justify-between border-b-2 border-[#D7BC94] pb-2">
+          <div>
+            <h3 id="notebook-modal-title" class="text-[14.5px] font-black text-[#4A2506]">📒 错题本 / Notebook</h3>
+            <p id="notebook-modal-sub" class="text-[10px] font-bold text-[#7C4A1E]">自动收集点错的词汇，一键复听强化</p>
+          </div>
+          <button onclick="closeModal('modal-notebook')" class="w-7 h-7 rounded-full bg-[#E5C9A3] border border-[#8A5828] font-black text-[#4A2506]">✕</button>
+        </div>
+        <div id="notebook-list" class="flex-1 overflow-y-auto flex flex-col gap-2 pr-0.5"></div>
+        <button id="btn-train-mistakes" onclick="startMistakeTraining()" class="w-full py-2.5 rounded-xl bg-gradient-to-b from-[#F59E0B] to-[#D97706] border-2 border-[#78350F] text-white font-black text-[13px] shadow-md active:scale-98 transition">
+          🎯 进入盲听特训关 / Luyện nghe ngay
+        </button>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL 5: STAGE CLEAR / BOSS VICTORY ==================== -->
+    <div id="modal-clear" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="wood-plaque w-full max-w-[375px] p-5 text-center flex flex-col items-center gap-3">
+        <div id="clear-emoji" class="text-[38px] leading-none">🏆🎉</div>
+        <h3 id="clear-title" class="text-[18px] font-black text-[#4A2506]">本关全部清空！</h3>
+        <p id="clear-subtitle" class="text-[11px] font-bold text-[#7C4A1E]">词汇已入库，后续关卡将自动随机加入温故</p>
+        <div class="w-full bg-[#EAD3B1] border-2 border-[#8A5828] rounded-xl p-2.5 grid grid-cols-2 gap-2">
+          <div>
+            <div id="clear-score-lbl" class="text-[10px] font-bold text-[#6E3E14]">本局得分 / Score</div>
+            <div id="clear-score" class="text-[17px] font-black text-[#4A2506]">0</div>
+          </div>
+          <div>
+            <div id="clear-mastered-lbl" class="text-[10px] font-bold text-[#6E3E14]">累计掌握 / Mastered</div>
+            <div id="clear-mastered" class="text-[17px] font-black text-[#059669]">0</div>
+          </div>
+        </div>
+        <div class="w-full flex gap-2 mt-1">
+          <button onclick="replayCurrentStage()" id="btn-replay" class="flex-1 py-2.5 rounded-xl bg-[#FDF6E9] border-2 border-[#8A5828] font-black text-[12.5px] text-[#4A2506]">
+            再玩一遍
+          </button>
+          <button onclick="goNextStage()" id="btn-next-stage" class="flex-1 py-2.5 rounded-xl bg-gradient-to-b from-[#22C55E] to-[#15803D] border-2 border-[#14532D] font-black text-[12.5px] text-white shadow-md">
+            下一关 ➔
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. BIDIRECTIONAL LOCALIZATION DICTIONARY (cn2vi ⇄ vn2cn)
+       ========================================================================= */
+    const I18N = {
+      cn2vi: {
+        htmlLang: "zh-CN",
+        bannerLetters: [
+          { ch: "汉", cls: "text-[#FDE047]" },
+          { ch: "越", cls: "text-[#5EEAD4]" },
+          { ch: "消", cls: "text-[#FCA5A5]" },
+          { ch: "消", cls: "text-[#93C5FD]" },
+          { ch: "乐", cls: "text-[#FDBA74]" }
+        ],
+        bannerSub: "SINO-VIET MATCH",
+        dirBadge: "🇨🇳→🇻🇳",
+        levelPrefix: "关卡",
+        mapTrigger: "选关 ▼",
+        scoreLabel: "得分 / Score",
+        movesLabel: "步数",
+        timeLabel: "秒数",
+        aidOn: "色标开",
+        aidOff: "脱拐关",
+        previewTab: "本关新词",
+        missionTab: "消除目标 / TARGETS",
+        blindTileLabel: "盲听词块",
+        traySlotPrefix: "词槽",
+        trayUndo: "退格",
+        toolHint: "提示 / Hint",
+        toolListen: "朗读 / Listen",
+        toolShuffle: "洗牌 / Shuffle",
+        toolBlast: "炸弹 / Blast",
+        comboHint: "连击×3 刷出闪电/炸弹",
+        footerMap: "选关",
+        footerGuide: "小抄",
+        footerNotes: "错题本",
+        reviewBadge: "温",
+        cognateBadge: "同源",
+        trapCallout: "声调陷阱！",
+        matchCallout: "同源对齐！",
+        sentenceCallout: "三消成句！",
+        sentenceWrong: "语序不对！",
+        sentenceWrongSub: "注意越南语主谓宾与定语后置",
+        bossHit: "交涉成功！暴击 BOSS",
+        bossMiss: "对方没听懂！-4秒",
+        bossMissSub: "请按提示顺次点选 3 个回应词块",
+        lightningTitle: "⚡ 声调闪电清行！",
+        bombTitle: "🧨 汉越炸弹爆破！",
+        tierHeaders: {
+          1: "🌱 第一阶：新手村 · A1入门（100词目标 · 4×4色标开）",
+          2: "🎧 第二阶：初级村庄 · A1基础（500词目标 · 5×5盲听+声调陷阱）",
+          3: "🏙️ 第三阶：进阶城镇 · A2实战（1,200词目标 · 租房/医院/银行/成句）",
+          4: "💼 第四阶：商业都会 · B1/B2同源（2,000词目标 · 外贸商务+双BOSS战）"
+        },
+        mapTitle: "🗺️ CEFR A1→B2 四阶全图 · 18大实战关",
+        guideTitle: "💡 越南语六声调与汉越同源音变小抄",
+        guideSub: "点击任意音节试听六声调起伏与汉越对照规律",
+        notesTitle: "📒 专属错题本 / Notebook",
+        notesSub: "点错的词汇自动收录，随时复听巩固",
+        notesEmpty: "目前没有错题记录，继续保持！🎉",
+        notesTrainBtn: "🎯 进入盲听特训关",
+        clearTitle: "本关全部清空！",
+        bossClearTitle: "BOSS 交涉大获全胜！",
+        clearSub: "词汇已入库，后续关卡将自动随机加入温故",
+        bossClearSub: "你已经掌握了高阶场景实战沟通能力！",
+        replayBtn: "再玩一遍",
+        nextBtn: "下一关 ➔"
+      },
+      vn2cn: {
+        htmlLang: "vi",
+        bannerLetters: [
+          { ch: "GHÉP ", cls: "text-[#FDE047]" },
+          { ch: "TỪ ", cls: "text-[#5EEAD4]" },
+          { ch: "HÁN-", cls: "text-[#FCA5A5]" },
+          { ch: "VIỆT", cls: "text-[#93C5FD]" }
+        ],
+        bannerSub: "HỌC TIẾNG TRUNG A1-B2",
+        dirBadge: "🇻🇳→🇨🇳",
+        levelPrefix: "Màn",
+        mapTrigger: "Chọn màn ▼",
+        scoreLabel: "Điểm / Score",
+        movesLabel: "Lượt",
+        timeLabel: "Giây",
+        aidOn: "Pinyin Bật",
+        aidOff: "Tắt Pinyin",
+        previewTab: "Từ mới",
+        missionTab: "MỤC TIÊU / TARGETS",
+        blindTileLabel: "Nghe mù",
+        traySlotPrefix: "Ô",
+        trayUndo: "Xóa lại",
+        toolHint: "Gợi ý / Hint",
+        toolListen: "Nghe / Listen",
+        toolShuffle: "Đảo / Shuffle",
+        toolBlast: "Nổ / Blast",
+        comboHint: "Combo ×3 tạo Sấm Sét / Bom",
+        footerMap: "Chọn màn",
+        footerGuide: "Mẹo học",
+        footerNotes: "Sổ lỗi",
+        reviewBadge: "Ôn",
+        cognateBadge: "H-V",
+        trapCallout: "Bẫy thanh điệu!",
+        matchCallout: "Đồng âm Hán-Việt!",
+        sentenceCallout: "Ghép câu chuẩn!",
+        sentenceWrong: "Sai trật tự từ!",
+        sentenceWrongSub: "Tiếng Trung đặt định ngữ trước danh từ",
+        bossHit: "Đối đáp chuẩn! Đánh trúng BOSS",
+        bossMiss: "Đối phương chưa hiểu! -4s",
+        bossMissSub: "Chọn đúng 3 mảnh từ tiếng Trung theo thứ tự",
+        lightningTitle: "⚡ Sấm Sét Xóa Hàng!",
+        bombTitle: "🧨 Bom Hán-Việt Nổ 3×3!",
+        tierHeaders: {
+          1: "🌱 Cấp 1: Làng Tân Thủ · A1 (Mục tiêu 100 từ · 4×4 có Pinyin)",
+          2: "🎧 Cấp 2: Làng Sơ Cấp · A1+ (Mục tiêu 500 từ · 5×5 Nghe mù)",
+          3: "🏙️ Cấp 3: Thị Trấn Nâng Cao · A2 (1.200 từ · Thuê nhà/Y tế/Ngân hàng)",
+          4: "💼 Cấp 4: Đô Thị Thương Mại · B1/B2 (2.000 từ · Kinh doanh & Đấu BOSS)"
+        },
+        mapTitle: "🗺️ Lộ Trình CEFR A1→B2 · 18 Màn Thực Chiến",
+        guideTitle: "💡 Mẹo 4 Thanh Điệu & Âm Hán-Việt Tiếng Trung",
+        guideSub: "Bấm vào từng âm tiết để nghe phát âm chuẩn Bắc Kinh",
+        notesTitle: "📒 Sổ Tay Lỗi Sai / Notebook",
+        notesSub: "Tự động lưu từ chọn nhầm để luyện nghe lại",
+        notesEmpty: "Chưa có lỗi sai nào, tiếp tục phát huy nhé! 🎉",
+        notesTrainBtn: "🎯 Luyện tập Nghe mù ngay",
+        clearTitle: "Hoàn Thành Xuất Sắc!",
+        bossClearTitle: "Chinh Phục Trùm BOSS Thành Công!",
+        clearSub: "Từ đã lưu vào kho, các màn sau sẽ tự động ôn tập ngẫu nhiên",
+        bossClearSub: "Bạn đã làm chủ giao tiếp thực tế cấp độ cao!",
+        replayBtn: "Chơi lại",
+        nextBtn: "Màn sau ➔"
+      }
+    };
+
+    /* =========================================================================
+       2. TONE TRAPS & FULL 18-LEVEL CEFR A1-B2 CURRICULUM (2,000-WORD TARGET)
+       ========================================================================= */
+    const TONE_TRAPS_CN2VI = [
+      { text: "ma", speak: "ma", lang: "vi-VN", hint: "幽灵 (平声 ngang) · 不是买/妈妈！" },
+      { text: "má", speak: "má", lang: "vi-VN", hint: "妈妈/脸颊 (锐声 sắc) · 往上扬" },
+      { text: "mà", speak: "mà", lang: "vi-VN", hint: "但是/而 (玄声 huyền) · 往下降" },
+      { text: "mả", speak: "mả", lang: "vi-VN", hint: "坟墓 (问声 hỏi) · 先降后升" },
+      { text: "mã", speak: "mã", lang: "vi-VN", hint: "马/代码 (跌声 ngã) · 喉塞拐弯" },
+      { text: "mạ", speak: "mạ", lang: "vi-VN", hint: "秧苗 (重声 nặng) · 短促重沉" },
+      { text: "bán", speak: "bán", lang: "vi-VN", hint: "卖 (bán) · 注意和 bạn(朋友) 区分！" }
+    ];
+
+    const TONE_TRAPS_VN2CN = [
+      { text: "妈 (mā)", speak: "妈", lang: "zh-CN", hint: "Thanh 1 (mā = Mẹ) · Âm cao đều" },
+      { text: "麻 (má)", speak: "麻", lang: "zh-CN", hint: "Thanh 2 (má = Vừng/tê) · Đọc vút lên" },
+      { text: "马 (mǎ)", speak: "马", lang: "zh-CN", hint: "Thanh 3 (mǎ = Con ngựa) · Xuống rồi lên" },
+      { text: "骂 (mà)", speak: "骂", lang: "zh-CN", hint: "Thanh 4 (mà = Mắng) · Đọc dứt khoát xuống" },
+      { text: "卖 (mài)", speak: "卖", lang: "zh-CN", hint: "卖 (mài = Bán) · Khác với 买 (mǎi = Mua)!" },
+      { text: "糖 (táng)", speak: "糖", lang: "zh-CN", hint: "糖 (táng = Đường) · Bật hơi mạnh" },
+      { text: "汤 (tāng)", speak: "汤", lang: "zh-CN", hint: "汤 (tāng = Canh/súp) · Thanh 1 cao đều" }
+    ];
+
+    const STAGES = [
+      /* ==================== TIER 1: 新手村 · A1入门 (100词目标 · 4x4) ==================== */
+      {
+        id: "t1_l1_greet",
+        tier: 1,
+        mode: "novice_pair",
+        cnName: "日常问候",
+        vnName: "Chào hỏi hàng ngày",
+        cnTier: "新手村 · A1入门",
+        vnTier: "Làng Tân Thủ · A1",
+        cols: 4,
+        rows: 4,
+        words: [
+          { id: "w_g1", cn: "你好", pinyin: "nǐ hǎo", vi: "xin chào", cognate: false, cnNote: "通用问候，对平辈或晚辈可用", vnNote: "Lời chào tiếng Trung thông dụng nhất" },
+          { id: "w_g2", cn: "谢谢", pinyin: "xiè xie", vi: "cảm ơn", cognate: true, cnNote: "汉越同源：感恩 (cảm ân)", vnNote: "Âm Hán-Việt: Tạ tạ" },
+          { id: "w_g3", cn: "对不起", pinyin: "duì bu qǐ", vi: "xin lỗi", cognate: false, cnNote: "lỗi 为跌声 ngã，声调先降后拐升", vnNote: "Dùng khi xin lỗi trang trọng" },
+          { id: "w_g4", cn: "没关系", pinyin: "méi guān xi", vi: "không sao", cognate: false, cnNote: "không = 不，sao = 怎样", vnNote: "Đáp lại lời xin lỗi (không có gì)" },
+          { id: "w_g5", cn: "再见", pinyin: "zài jiàn", vi: "tạm biệt", cognate: true, cnNote: "汉越同源：暂别 (tạm biệt)", vnNote: "Âm Hán-Việt: Tái kiến" },
+          { id: "w_g6", cn: "没问题", pinyin: "méi wèn tí", vi: "không vấn đề", cognate: true, cnNote: "汉越同源：问题 = vấn đề", vnNote: "Âm Hán-Việt: Một vấn đề (không sao)" },
+          { id: "w_g7", cn: "多少钱", pinyin: "duō shao qián", vi: "bao nhiêu tiền", cognate: false, cnNote: "tiền = 钱，购物第一必备词", vnNote: "Câu hỏi giá cả phổ biến nhất" },
+          { id: "w_g8", cn: "请帮我", pinyin: "qǐng bāng wǒ", vi: "giúp tôi với", cognate: false, cnNote: "giúp = 帮助，tôi = 我", vnNote: "Câu nhờ vả lịch sự trong tiếng Trung" }
+        ]
+      },
+      {
+        id: "t1_l2_num",
+        tier: 1,
+        mode: "novice_pair",
+        cnName: "高频数字",
+        vnName: "Số đếm cơ bản",
+        cnTier: "新手村 · A1入门",
+        vnTier: "Làng Tân Thủ · A1",
+        cols: 4,
+        rows: 4,
+        words: [
+          { id: "w_n1", cn: "一", pinyin: "yī", vi: "một", cognate: false, cnNote: "重声 nặng，短促有力收尾", vnNote: "Thanh 1 ngang cao" },
+          { id: "w_n2", cn: "二", pinyin: "èr", vi: "hai", cognate: false, cnNote: "平声，发音类似中文“嗨”", vnNote: "Thanh 4 rơi dứt khoát" },
+          { id: "w_n3", cn: "三", pinyin: "sān", vi: "ba", cognate: false, cnNote: "平声，发音清晰“巴”", vnNote: "Âm Hán-Việt: Tam" },
+          { id: "w_n4", cn: "十", pinyin: "shí", vi: "mười", cognate: false, cnNote: "玄声 huyền，声调低沉向下", vnNote: "Âm Hán-Việt: Thập" },
+          { id: "w_n5", cn: "百", pinyin: "bǎi", vi: "trăm", cognate: false, cnNote: "越南盾常用单位：một trăm (一百)", vnNote: "Âm Hán-Việt: Bách" },
+          { id: "w_n6", cn: "千", pinyin: "qiān", vi: "nghìn", cognate: false, cnNote: "买单常用：mười nghìn (一万/十千)", vnNote: "Âm Hán-Việt: Thiên" },
+          { id: "w_n7", cn: "万", pinyin: "wàn", vi: "vạn", cognate: true, cnNote: "汉越同源：万 = vạn", vnNote: "Âm Hán-Việt: Vạn (10.000)" },
+          { id: "w_n8", cn: "一半", pinyin: "yí bàn", vi: "một nửa", cognate: false, cnNote: "砍价常用：giảm một nửa (减一半)", vnNote: "Nhất bán (một nửa)" }
+        ]
+      },
+      {
+        id: "t1_l3_daily",
+        tier: 1,
+        mode: "novice_pair",
+        cnName: "日常用品",
+        vnName: "Đồ dùng hàng ngày",
+        cnTier: "新手村 · A1入门",
+        vnTier: "Làng Tân Thủ · A1",
+        cols: 4,
+        rows: 4,
+        words: [
+          { id: "w_d1", cn: "手机", pinyin: "shǒu jī", vi: "điện thoại", cognate: true, cnNote: "汉越同源：电话 = điện thoại", vnNote: "Thủ cơ (máy cầm tay)" },
+          { id: "w_d2", cn: "充电器", pinyin: "chōng diàn qì", vi: "cục sạc", cognate: false, cnNote: "sạc = 充电，出行急救高频词", vnNote: "Sung điện khí (cục sạc)" },
+          { id: "w_d3", cn: "钥匙", pinyin: "yào shi", vi: "chìa khóa", cognate: true, cnNote: "khóa 源自汉越同源字“锁”", vnNote: "Chìa khóa" },
+          { id: "w_d4", cn: "纸巾", pinyin: "zhǐ jīn", vi: "khăn giấy", cognate: true, cnNote: "giấy 源自汉越词“纸”", vnNote: "Chỉ cân (khăn giấy)" },
+          { id: "w_d5", cn: "牙刷", pinyin: "yá shuā", vi: "bàn chải", cognate: false, cnNote: "酒店前台要牙刷必备词", vnNote: "Nha xoát (bàn chải đánh răng)" },
+          { id: "w_d6", cn: "毛巾", pinyin: "máo jīn", vi: "khăn mặt", cognate: false, cnNote: "khăn = 巾，mặt = 脸/面", vnNote: "Mao cân (khăn mặt)" },
+          { id: "w_d7", cn: "雨伞", pinyin: "yǔ sǎn", vi: "cái ô", cognate: false, cnNote: "雨季出行高频词，南方常说 cây dù", vnNote: "Vũ tản (cái ô / cây dù)" },
+          { id: "w_d8", cn: "矿泉水", pinyin: "kuàng quán shuǐ", vi: "nước suối", cognate: false, cnNote: "nước = 水，suối = 泉", vnNote: "Khoáng tuyền thủy (nước suối)" }
+        ]
+      },
+
+      /* ==================== TIER 2: 初级村庄 · A1基础 (500词目标 · 5x5盲听+声调陷阱+温故) ==================== */
+      {
+        id: "t2_l4_airport",
+        tier: 2,
+        mode: "blind_trap",
+        cnName: "✈️ 机场通关",
+        vnName: "✈️ Sân bay & Xuất nhập cảnh",
+        cnTier: "初级村庄 · A1基础",
+        vnTier: "Làng Sơ Cấp · A1+",
+        cols: 5,
+        rows: 5,
+        words: [
+          { id: "w_a1", cn: "护照", pinyin: "hù zhào", vi: "hộ chiếu", cognate: true, cnNote: "汉越同源：护照 = hộ chiếu", vnNote: "Âm Hán-Việt: Hộ chiếu" },
+          { id: "w_a2", cn: "签证", pinyin: "qiān zhèng", vi: "thị thực", cognate: true, cnNote: "汉越同源：签证/visa", vnNote: "Âm Hán-Việt: Thị thực (Visa)" },
+          { id: "w_a3", cn: "登机牌", pinyin: "dēng jī pái", vi: "thẻ lên máy bay", cognate: false, cnNote: "thẻ = 卡/牌，máy bay = 飞机", vnNote: "Đăng cơ bài (thẻ lên máy bay)" },
+          { id: "w_a4", cn: "行李箱", pinyin: "xíng li xiāng", vi: "va li", cognate: false, cnNote: "音译自法语 valise，全球通用", vnNote: "Hành lý tương (va li)" },
+          { id: "w_a5", cn: "安检", pinyin: "ān jiǎn", vi: "an ninh", cognate: true, cnNote: "汉越同源：安宁/安全检查", vnNote: "Âm Hán-Việt: An kiểm" },
+          { id: "w_a6", cn: "登机口", pinyin: "dēng jī kǒu", vi: "cửa ra máy bay", cognate: false, cnNote: "cửa = 门/口，看清屏幕 Gate 号", vnNote: "Đăng cơ khẩu (cửa ra máy bay)" },
+          { id: "w_a7", cn: "航班延误", pinyin: "háng bān yán wù", vi: "chuyến bay trễ", cognate: false, cnNote: "trễ = 晚/延误", vnNote: "Hàng ban diên ngộ (trễ chuyến)" },
+          { id: "w_a8", cn: "海关", pinyin: "hǎi guān", vi: "hải quan", cognate: true, cnNote: "汉越同源：海关 = hải quan", vnNote: "Âm Hán-Việt: Hải quan" }
+        ]
+      },
+      {
+        id: "t2_l5_taxi",
+        tier: 2,
+        mode: "blind_trap",
+        cnName: "🚕 打车交通",
+        vnName: "🚕 Bắt xe & Chỉ đường",
+        cnTier: "初级村庄 · A1基础",
+        vnTier: "Làng Sơ Cấp · A1+",
+        cols: 5,
+        rows: 5,
+        words: [
+          { id: "w_t1", cn: "出租车", pinyin: "chū zū chē", vi: "xe taxi", cognate: false, cnNote: "xe = 车，Grab 接驾高频词", vnNote: "Xuất tô xa (xe taxi)" },
+          { id: "w_t2", cn: "司机", pinyin: "sī jī", vi: "tài xế", cognate: true, cnNote: "汉越词：司机/驾驶员", vnNote: "Tư cơ (tài xế lái xe)" },
+          { id: "w_t3", cn: "地址", pinyin: "dì zhǐ", vi: "địa chỉ", cognate: true, cnNote: "汉越同源：地址 = địa chỉ", vnNote: "Âm Hán-Việt: Địa chỉ" },
+          { id: "w_t4", cn: "直走", pinyin: "zhí zǒu", vi: "đi thẳng", cognate: false, cnNote: "đi = 走，thẳng = 直", vnNote: "Trực tẩu (đi thẳng)" },
+          { id: "w_t5", cn: "左转", pinyin: "zuǒ zhuǎn", vi: "rẽ trái", cognate: false, cnNote: "trái = 左，指路核心词", vnNote: "Tả chuyển (rẽ trái)" },
+          { id: "w_t6", cn: "右转", pinyin: "yòu zhuǎn", vi: "rẽ phải", cognate: false, cnNote: "phải = 右，注意和 trái 区分", vnNote: "Hữu chuyển (rẽ phải)" },
+          { id: "w_t7", cn: "停车", pinyin: "tíng chē", vi: "dừng xe", cognate: false, cnNote: "到目的地喊：Dừng ở đây! (停这里)", vnNote: "Đình xa (dừng xe)" },
+          { id: "w_t8", cn: "堵车", pinyin: "dǔ chē", vi: "tắc đường", cognate: false, cnNote: "河内与胡志明早晚高峰高频词", vnNote: "Đổ xa (tắc đường / kẹt xe)" }
+        ]
+      },
+      {
+        id: "t2_l6_hotel",
+        tier: 2,
+        mode: "blind_trap",
+        cnName: "🏨 酒店入住",
+        vnName: "🏨 Khách sạn & Nhận phòng",
+        cnTier: "初级村庄 · A1基础",
+        vnTier: "Làng Sơ Cấp · A1+",
+        cols: 5,
+        rows: 5,
+        words: [
+          { id: "w_h1", cn: "酒店", pinyin: "jiǔ diàn", vi: "khách sạn", cognate: true, cnNote: "汉越词：客栈 = khách sạn", vnNote: "Tửu điếm (khách sạn)" },
+          { id: "w_h2", cn: "预订", pinyin: "yù dìng", vi: "đặt phòng", cognate: false, cnNote: "đặt = 订，phòng = 房", vnNote: "Dự định (đặt trước phòng)" },
+          { id: "w_h3", cn: "房卡", pinyin: "fáng kǎ", vi: "thẻ phòng", cognate: false, cnNote: "忘带房卡找前台补办必备", vnNote: "Phòng tạp (thẻ mở cửa phòng)" },
+          { id: "w_h4", cn: "退房", pinyin: "tuì fáng", vi: "trả phòng", cognate: false, cnNote: "trả = 退/归还，Check-out 专用", vnNote: "Thoái phòng (trả phòng)" },
+          { id: "w_h5", cn: "空调", pinyin: "kōng tiáo", vi: "điều hòa", cognate: true, cnNote: "汉越同源：调和 = điều hòa", vnNote: "Không điều (máy điều hòa)" },
+          { id: "w_h6", cn: "热水", pinyin: "rè shuǐ", vi: "nước nóng", cognate: false, cnNote: "nước = 水，nóng = 热", vnNote: "Nhiệt thủy (nước nóng)" },
+          { id: "w_h7", cn: "无线网", pinyin: "wú xiàn wǎng", vi: "mạng wifi", cognate: false, cnNote: "问密码：Mật khẩu wifi là gì?", vnNote: "Vô tuyến võng (mạng Wifi)" },
+          { id: "w_h8", cn: "打扫房间", pinyin: "dǎ sǎo fáng jiān", vi: "dọn phòng", cognate: false, cnNote: "dọn = 收拾/打扫", vnNote: "Đả tảo phòng gian (dọn phòng)" }
+        ]
+      },
+      {
+        id: "t2_l7_shop",
+        tier: 2,
+        mode: "blind_trap",
+        cnName: "🛍️ 购物砍价",
+        vnName: "🛍️ Mua sắm & Mặc cả",
+        cnTier: "初级村庄 · A1基础",
+        vnTier: "Làng Sơ Cấp · A1+",
+        cols: 5,
+        rows: 5,
+        words: [
+          { id: "w_s1", cn: "超市", pinyin: "chāo shì", vi: "siêu thị", cognate: true, cnNote: "汉越同源：超市 = siêu thị", vnNote: "Âm Hán-Việt: Siêu thị" },
+          { id: "w_s2", cn: "打折", pinyin: "dǎ zhé", vi: "giảm giá", cognate: true, cnNote: "汉越同源：减价 = giảm giá", vnNote: "Đả chiết (giảm giá)" },
+          { id: "w_s3", cn: "太贵了", pinyin: "tài guì le", vi: "đắt quá", cognate: false, cnNote: "đắt = 贵，quá = 太/过分", vnNote: "Thái quý liễu (đắt quá)" },
+          { id: "w_s4", cn: "便宜点", pinyin: "pián yi diǎn", vi: "rẻ chút đi", cognate: false, cnNote: "rẻ = 便宜，砍价神句", vnNote: "Tiện nghi điểm (giảm rẻ chút đi)" },
+          { id: "w_s5", cn: "现金", pinyin: "xiàn jīn", vi: "tiền mặt", cognate: false, cnNote: "tiền = 钱，mặt = 面", vnNote: "Hiện kim (tiền mặt)" },
+          { id: "w_s6", cn: "扫码支付", pinyin: "sǎo mǎ zhī fù", vi: "quét mã", cognate: true, cnNote: "mã = 码（汉越同源）", vnNote: "Tảo mã chi phó (quét mã QR)" },
+          { id: "w_s7", cn: "发票", pinyin: "fā piào", vi: "hóa đơn", cognate: true, cnNote: "汉越同源：货单 = hóa đơn", vnNote: "Phát phiếu (hóa đơn)" },
+          { id: "w_s8", cn: "试穿", pinyin: "shì chuān", vi: "mặc thử", cognate: false, cnNote: "mặc = 穿，thử = 试", vnNote: "Thí xuyên (mặc thử quần áo)" }
+        ]
+      },
+      {
+        id: "t2_l8_food",
+        tier: 2,
+        mode: "blind_trap",
+        cnName: "🍜 饮食美食",
+        vnName: "🍜 Ẩm thực & Gọi món",
+        cnTier: "初级村庄 · A1基础",
+        vnTier: "Làng Sơ Cấp · A1+",
+        cols: 5,
+        rows: 5,
+        words: [
+          { id: "w_f1", cn: "牛肉河粉", pinyin: "niú ròu hé fěn", vi: "phở bò", cognate: false, cnNote: "phở 问声先降后升，bò 玄声", vnNote: "Ngưu nhục hà phấn (phở bò)" },
+          { id: "w_f2", cn: "法棍三明治", pinyin: "fǎ gùn sān míng zhì", vi: "bánh mì", cognate: false, cnNote: "越南国民街头三明治", vnNote: "Bánh mì kẹp thịt" },
+          { id: "w_f3", cn: "冰奶咖啡", pinyin: "bīng nǎi kā fēi", vi: "cà phê sữa đá", cognate: false, cnNote: "sữa = 奶，đá = 冰，定语后置", vnNote: "Cà phê sữa đá" },
+          { id: "w_f4", cn: "春卷", pinyin: "chūn juǎn", vi: "nem rán", cognate: false, cnNote: "北方称 nem rán，南方称 chả giò", vnNote: "Xuân quyển (nem rán / chả giò)" },
+          { id: "w_f5", cn: "炒饭", pinyin: "chǎo fàn", vi: "cơm rang", cognate: false, cnNote: "cơm = 米饭，rang = 炒", vnNote: "Sao phạn (cơm rang / cơm chiên)" },
+          { id: "w_f6", cn: "海鲜", pinyin: "hǎi xiān", vi: "hải sản", cognate: true, cnNote: "汉越同源：海产 = hải sản", vnNote: "Âm Hán-Việt: Hải sản" },
+          { id: "w_f7", cn: "不要香菜", pinyin: "bú yào xiāng cài", vi: "không rau mùi", cognate: false, cnNote: "点餐忌口救星：không(不要) + rau mùi(香菜)", vnNote: "Bất yếu hương thái (không rau mùi)" },
+          { id: "w_f8", cn: "少放冰", pinyin: "shǎo fàng bīng", vi: "ít đá thôi", cognate: false, cnNote: "ít = 少，đá = 冰", vnNote: "Thiểu phóng băng (cho ít đá thôi)" }
+        ]
+      },
+
+      /* ==================== TIER 3: 进阶城镇 · A2实战 (1,200词目标 · 5x5) ==================== */
+      {
+        id: "t3_l9_rent",
+        tier: 3,
+        mode: "blind_trap",
+        cnName: "🏠 租房与水电",
+        vnName: "🏠 Thuê nhà & Điện nước",
+        cnTier: "进阶城镇 · A2实战",
+        vnTier: "Thị Trấn Nâng Cao · A2",
+        cols: 5,
+        rows: 5,
+        words: [
+          { id: "w_r1", cn: "租房", pinyin: "zū fáng", vi: "thuê nhà", cognate: false, cnNote: "thuê = 租，nhà = 房子", vnNote: "Tô phòng (thuê nhà / căn hộ)" },
+          { id: "w_r2", cn: "房东", pinyin: "fáng dōng", vi: "chủ nhà", cognate: true, cnNote: "汉越同源：主人 = chủ", vnNote: "Phòng đông (chủ nhà)" },
+          { id: "w_r3", cn: "押金", pinyin: "yā jīn", vi: "tiền cọc", cognate: false, cnNote: "cọc = 押金，租房签约必谈", vnNote: "Áp kim (tiền đặt cọc)" },
+          { id: "w_r4", cn: "公寓", pinyin: "gōng yù", vi: "căn hộ", cognate: true, cnNote: "汉越同源：根户 = căn hộ", vnNote: "Công ngụ (căn hộ chung cư)" },
+          { id: "w_r5", cn: "水电费", pinyin: "shuǐ diàn fèi", vi: "tiền điện nước", cognate: true, cnNote: "điện = 电，nước = 水", vnNote: "Thủy điện phí (tiền điện nước)" },
+          { id: "w_r6", cn: "修理", pinyin: "xiū lǐ", vi: "sửa chữa", cognate: false, cnNote: "报修家电必备词：sửa", vnNote: "Tu lý (sửa chữa)" },
+          { id: "w_r7", cn: "阳台", pinyin: "yáng tái", vi: "ban công", cognate: false, cnNote: "法语借词 balcon，晾衣看景处", vnNote: "Dương đài (ban công)" },
+          { id: "w_r8", cn: "电梯", pinyin: "diàn tī", vi: "thang máy", cognate: false, cnNote: "thang = 梯，máy = 机器", vnNote: "Điện thê (thang máy)" }
+        ]
+      },
+      {
+        id: "t3_l10_hospital",
+        tier: 3,
+        mode: "blind_trap",
+        cnName: "🏥 医院与药店",
+        vnName: "🏥 Bệnh viện & Nhà thuốc",
+        cnTier: "进阶城镇 · A2实战",
+        vnTier: "Thị Trấn Nâng Cao · A2",
+        cols: 5,
+        rows: 5,
+        words: [
+          { id: "w_m1", cn: "医院", pinyin: "yī yuàn", vi: "bệnh viện", cognate: true, cnNote: "汉越同源：病院 = bệnh viện", vnNote: "Âm Hán-Việt: Y viện (Bệnh viện)" },
+          { id: "w_m2", cn: "挂号", pinyin: "guà hào", vi: "đăng ký khám", cognate: true, cnNote: "汉越同源：登记 = đăng ký", vnNote: "Quải hiệu (đăng ký khám bệnh)" },
+          { id: "w_m3", cn: "发烧", pinyin: "fā shāo", vi: "bị sốt", cognate: false, cnNote: "sốt = 发烧，看病高频症状", vnNote: "Phát thiêu (bị sốt)" },
+          { id: "w_m4", cn: "感冒", pinyin: "gǎn mào", vi: "cảm cúm", cognate: true, cnNote: "汉越同源：感 = cảm", vnNote: "Âm Hán-Việt: Cảm mạo (cảm cúm)" },
+          { id: "w_m5", cn: "过敏", pinyin: "guò mǐn", vi: "dị ứng", cognate: true, cnNote: "汉越同源：异应 = dị ứng", vnNote: "Quá mẫn (dị ứng)" },
+          { id: "w_m6", cn: "药店", pinyin: "yào diàn", vi: "nhà thuốc", cognate: true, cnNote: "thuốc = 药", vnNote: "Dược điếm (nhà thuốc)" },
+          { id: "w_m7", cn: "止痛药", pinyin: "zhǐ tòng yào", vi: "thuốc giảm đau", cognate: false, cnNote: "giảm = 减，đau = 痛", vnNote: "Chỉ thống dược (thuốc giảm đau)" },
+          { id: "w_m8", cn: "保险", pinyin: "bǎo xiǎn", vi: "bảo hiểm", cognate: true, cnNote: "汉越同源：保险 = bảo hiểm", vnNote: "Âm Hán-Việt: Bảo hiểm" }
+        ]
+      },
+      {
+        id: "t3_l11_bank_delivery",
+        tier: 3,
+        mode: "blind_trap",
+        cnName: "🏦 银行与快递",
+        vnName: "🏦 Ngân hàng & Giao hàng",
+        cnTier: "进阶城镇 · A2实战",
+        vnTier: "Thị Trấn Nâng Cao · A2",
+        cols: 5,
+        rows: 5,
+        words: [
+          { id: "w_k1", cn: "银行卡", pinyin: "yín háng kǎ", vi: "thẻ ngân hàng", cognate: true, cnNote: "汉越同源：银行 = ngân hàng", vnNote: "Ngân hàng tạp (thẻ ngân hàng)" },
+          { id: "w_k2", cn: "汇率", pinyin: "huì lǜ", vi: "tỷ giá", cognate: true, cnNote: "汉越同源：比价 = tỷ giá", vnNote: "Hối suất (tỷ giá hối đoái)" },
+          { id: "w_k3", cn: "转账", pinyin: "zhuǎn zhàng", vi: "chuyển khoản", cognate: true, cnNote: "汉越同源：转款 = chuyển khoản", vnNote: "Chuyển trướng (chuyển khoản)" },
+          { id: "w_k4", cn: "手续费", pinyin: "shǒu xù fèi", vi: "phí dịch vụ", cognate: true, cnNote: "phí = 费（汉越同源）", vnNote: "Thủ tục phí (phí dịch vụ)" },
+          { id: "w_k5", cn: "快递", pinyin: "kuài dì", vi: "giao hàng", cognate: false, cnNote: "giao = 交/送，hàng = 货", vnNote: "Khoái đệ (giao hàng nhanh)" },
+          { id: "w_k6", cn: "外卖", pinyin: "wài mài", vi: "đặt đồ ăn", cognate: false, cnNote: "ShopeeFood / GrabFood 高频词", vnNote: "Ngoại mại (đặt đồ ăn giao tận nơi)" },
+          { id: "w_k7", cn: "验证码", pinyin: "yàn zhèng mǎ", vi: "mã xác nhận", cognate: true, cnNote: "汉越同源：码确认 = mã xác nhận", vnNote: "Nghiệm chứng mã (mã OTP)" },
+          { id: "w_k8", cn: "签收", pinyin: "qiān shōu", vi: "ký nhận", cognate: true, cnNote: "汉越同源：签认 = ký nhận", vnNote: "Âm Hán-Việt: Ký thu (ký nhận)" }
+        ]
+      },
+      {
+        id: "t3_l12_sentence_a2",
+        tier: 3,
+        mode: "sentence_3",
+        cnName: "💬 进阶生活三消成句",
+        vnName: "💬 Ghép câu giao tiếp A2",
+        cnTier: "进阶城镇 · A2语序实战",
+        vnTier: "Thị Trấn Nâng Cao · Ghép câu",
+        cols: 5,
+        rows: 5,
+        sentences: [
+          {
+            id: "sen_a1",
+            cnFull: "我想租这套公寓",
+            viFull: "Tôi muốn thuê căn hộ này",
+            cnParts: ["我想", "租", "这套公寓"],
+            viParts: ["Tôi muốn", "thuê", "căn hộ này"],
+            cnNote: "指示代词后置：căn hộ(公寓) + này(这)",
+            vnNote: "Tiếng Trung: 这(này) + 套 đứng trước 公寓(căn hộ)"
+          },
+          {
+            id: "sen_a2",
+            cnFull: "我对海鲜过敏",
+            viFull: "Tôi bị dị ứng hải sản",
+            cnParts: ["我", "对海鲜", "过敏"],
+            viParts: ["Tôi bị", "dị ứng", "hải sản"],
+            cnNote: "越语动词在前：dị ứng(过敏) + hải sản(海鲜)",
+            vnNote: "Tiếng Trung đặt 对海鲜(với hải sản) trước 过敏(dị ứng)"
+          },
+          {
+            id: "sen_a3",
+            cnFull: "请送到这个地址",
+            viFull: "Giao hàng đến địa chỉ này",
+            cnParts: ["请送到", "这个", "地址"],
+            viParts: ["Giao hàng", "đến", "địa chỉ này"],
+            cnNote: "快递小哥打电话沟通高频句",
+            vnNote: "Câu giao tiếp phổ biến với shipper"
+          },
+          {
+            id: "sen_a4",
+            cnFull: "我要办理退房",
+            viFull: "Tôi muốn làm thủ tục trả phòng",
+            cnParts: ["我要", "办理", "退房"],
+            viParts: ["Tôi muốn", "làm thủ tục", "trả phòng"],
+            cnNote: "thủ tục = 手续（汉越同源）",
+            vnNote: "Ngã yếu biện lý thoái phòng"
+          },
+          {
+            id: "sen_a5",
+            cnFull: "可以用银行卡吗",
+            viFull: "Dùng thẻ ngân hàng được không",
+            cnParts: ["可以", "用银行卡", "吗"],
+            viParts: ["Dùng", "thẻ ngân hàng", "được không"],
+            cnNote: "越南语疑问词 được không 放句末",
+            vnNote: "Trợ từ nghi vấn 吗 (không) đặt cuối câu"
+          }
+        ]
+      },
+
+      /* ==================== TIER 4: 商业都会 · B1/B2同源 (2,000词目标 · 5x5) ==================== */
+      {
+        id: "t4_l13_trade",
+        tier: 4,
+        mode: "blind_trap",
+        cnName: "🤝 商务洽谈与报价",
+        vnName: "🤝 Đàm phán & Báo giá B1",
+        cnTier: "商业都会 · B1同源解码",
+        vnTier: "Đô Thị Thương Mại · B1",
+        cols: 5,
+        rows: 5,
+        words: [
+          { id: "w_b1", cn: "合同", pinyin: "hé tong", vi: "hợp đồng", cognate: true, cnNote: "汉越同源：合同 = hợp đồng", vnNote: "Âm Hán-Việt: Hợp đồng" },
+          { id: "w_b2", cn: "报价", pinyin: "bào jià", vi: "báo giá", cognate: true, cnNote: "汉越同源：报价 = báo giá（一字不差）", vnNote: "Âm Hán-Việt: Báo giá" },
+          { id: "w_b3", cn: "合作", pinyin: "hé zuò", vi: "hợp tác", cognate: true, cnNote: "汉越同源：合作 = hợp tác", vnNote: "Âm Hán-Việt: Hợp tác" },
+          { id: "w_b4", cn: "样品", pinyin: "yàng pǐn", vi: "hàng mẫu", cognate: true, cnNote: "mẫu = 模/样，外贸寄样高频词", vnNote: "Dạng phẩm (hàng mẫu)" },
+          { id: "w_b5", cn: "批发", pinyin: "pī fā", vi: "bán buôn", cognate: false, cnNote: "南方常说 bán sỉ，对应零售 bán lẻ", vnNote: "Phê phát (bán buôn / bán sỉ)" },
+          { id: "w_b6", cn: "折扣", pinyin: "zhé kòu", vi: "chiết khấu", cognate: true, cnNote: "汉越同源：折扣 = chiết khấu", vnNote: "Âm Hán-Việt: Chiết khấu" },
+          { id: "w_b7", cn: "交货期", pinyin: "jiāo huò qī", vi: "thời hạn giao hàng", cognate: true, cnNote: "thời hạn = 时限（汉越同源）", vnNote: "Giao hóa kỳ (thời hạn giao hàng)" },
+          { id: "w_b8", cn: "签署", pinyin: "qiān shǔ", vi: "ký kết", cognate: true, cnNote: "汉越同源：签结 = ký kết", vnNote: "Ký thự (ký kết hợp đồng)" }
+        ]
+      },
+      {
+        id: "t4_l14_logistics",
+        tier: 4,
+        mode: "blind_trap",
+        cnName: "🚢 物流报关与品质",
+        vnName: "🚢 Logistics & Hải quan B1",
+        cnTier: "商业都会 · B1同源解码",
+        vnTier: "Đô Thị Thương Mại · B1",
+        cols: 5,
+        rows: 5,
+        words: [
+          { id: "w_l1", cn: "物流", pinyin: "wù liú", vi: "vận chuyển", cognate: true, cnNote: "汉越同源：运转 = vận chuyển", vnNote: "Vật lưu (vận chuyển / logistics)" },
+          { id: "w_l2", cn: "报关", pinyin: "bào guān", vi: "thông quan", cognate: true, cnNote: "汉越同源：通关 = thông quan", vnNote: "Báo quan (thủ tục thông quan)" },
+          { id: "w_l3", cn: "集装箱", pinyin: "jí zhuāng xiāng", vi: "công-ten-nơ", cognate: false, cnNote: "音译自 Container，口岸高频词", vnNote: "Tập trang tương (container)" },
+          { id: "w_l4", cn: "提单", pinyin: "tí dān", vi: "vận đơn", cognate: true, cnNote: "汉越同源：运单 = vận đơn", vnNote: "Đề đơn (vận đơn đường biển)" },
+          { id: "w_l5", cn: "质量检验", pinyin: "zhì liàng jiǎn yàn", vi: "kiểm tra chất lượng", cognate: true, cnNote: "汉越同源：质量 = chất lượng", vnNote: "Âm Hán-Việt: Kiểm tra chất lượng" },
+          { id: "w_l6", cn: "仓库", pinyin: "cāng kù", vi: "kho hàng", cognate: true, cnNote: "kho 源自汉越同源字“库”", vnNote: "Thương khố (kho hàng)" },
+          { id: "w_l7", cn: "关税", pinyin: "guān shuì", vi: "thuế quan", cognate: true, cnNote: "汉越同源：税关 = thuế quan", vnNote: "Âm Hán-Việt: Thuế quan" },
+          { id: "w_l8", cn: "索赔", pinyin: "suǒ péi", vi: "bồi thường", cognate: true, cnNote: "汉越同源：赔偿 = bồi thường", vnNote: "Tác bồi (yêu cầu bồi thường)" }
+        ]
+      },
+      {
+        id: "t4_l15_ecommerce",
+        tier: 4,
+        mode: "blind_trap",
+        cnName: "📊 财务与跨境电商",
+        vnName: "📊 Tài chính & Thương mại điện tử B2",
+        cnTier: "商业都会 · B2进阶",
+        vnTier: "Đô Thị Thương Mại · B2",
+        cols: 5,
+        rows: 5,
+        words: [
+          { id: "w_e1", cn: "预算", pinyin: "yù suàn", vi: "ngân sách", cognate: true, cnNote: "汉越同源：银册/预算", vnNote: "Dự toán (ngân sách)" },
+          { id: "w_e2", cn: "利润", pinyin: "lì rùn", vi: "lợi nhuận", cognate: true, cnNote: "汉越同源：利润 = lợi nhuận", vnNote: "Âm Hán-Việt: Lợi nhuận" },
+          { id: "w_e3", cn: "投资", pinyin: "tóu zī", vi: "đầu tư", cognate: true, cnNote: "汉越同源：投资 = đầu tư", vnNote: "Âm Hán-Việt: Đầu tư" },
+          { id: "w_e4", cn: "直播带货", pinyin: "zhí bō dài huò", vi: "livestream bán hàng", cognate: false, cnNote: "TikTok Shop 东南亚出海核心词", vnNote: "Trực bá đới hóa (livestream bán hàng)" },
+          { id: "w_e5", cn: "供应链", pinyin: "gōng yìng liàn", vi: "chuỗi cung ứng", cognate: true, cnNote: "汉越同源：供应 = cung ứng", vnNote: "Cung ứng liên (chuỗi cung ứng)" },
+          { id: "w_e6", cn: "客户服务", pinyin: "kè hù fú wù", vi: "chăm sóc khách hàng", cognate: true, cnNote: "khách hàng = 客户（汉越同源）", vnNote: "Khách hộ phục vụ (CSKH)" },
+          { id: "w_e7", cn: "售后", pinyin: "shòu hòu", vi: "hậu mãi", cognate: true, cnNote: "汉越同源：后买/售后服务", vnNote: "Thụ hậu (dịch vụ hậu mãi)" },
+          { id: "w_e8", cn: "品牌", pinyin: "pǐn pái", vi: "thương hiệu", cognate: true, cnNote: "汉越同源：商号 = thương hiệu", vnNote: "Phẩm bài (thương hiệu)" }
+        ]
+      },
+      {
+        id: "t4_l16_sentence_b2",
+        tier: 4,
+        mode: "sentence_3",
+        cnName: "🎯 商务外贸三消成句",
+        vnName: "🎯 Ghép câu thương mại B1/B2",
+        cnTier: "商业都会 · B2语序实战",
+        vnTier: "Đô Thị Thương Mại · Ghép câu",
+        cols: 5,
+        rows: 5,
+        sentences: [
+          {
+            id: "sen_b1",
+            cnFull: "我们需要最新报价",
+            viFull: "Chúng tôi cần báo giá mới",
+            cnParts: ["我们", "需要", "最新报价"],
+            viParts: ["Chúng tôi", "cần", "báo giá mới"],
+            cnNote: "báo giá(报价) + mới(新)，定语后置",
+            vnNote: "Tiếng Trung đặt 最新(mới nhất) trước 报价(báo giá)"
+          },
+          {
+            id: "sen_b2",
+            cnFull: "货物已经顺利报关",
+            viFull: "Hàng hóa đã thông quan",
+            cnParts: ["货物", "已经", "顺利报关"],
+            viParts: ["Hàng hóa", "đã", "thông quan"],
+            cnNote: "đã(已经) + thông quan(通关/报关)",
+            vnNote: "Hóa vật dĩ kinh thuận lợi báo quan"
+          },
+          {
+            id: "sen_b3",
+            cnFull: "希望双方长期合作",
+            viFull: "Hy vọng hai bên hợp tác lâu dài",
+            cnParts: ["希望", "双方", "长期合作"],
+            viParts: ["Hy vọng", "hai bên", "hợp tác lâu dài"],
+            cnNote: "Hy vọng(希望) + hợp tác(合作)，全汉越同源句",
+            vnNote: "Hy vọng song phương trường kỳ hợp tác"
+          },
+          {
+            id: "sen_b4",
+            cnFull: "请先寄出产品样品",
+            viFull: "Vui lòng gửi hàng mẫu trước",
+            cnParts: ["请先", "寄出", "产品样品"],
+            viParts: ["Vui lòng", "gửi", "hàng mẫu trước"],
+            cnNote: "trước(先) 在越语中常放句尾",
+            vnNote: "Tiếng Trung đặt 先(trước) trước động từ 寄出(gửi)"
+          }
+        ]
+      },
+
+      /* ==================== 关底双 BOSS 交涉战 (55s 限时情景问答) ==================== */
+      {
+        id: "t4_l17_boss_life",
+        tier: 4,
+        mode: "boss_battle",
+        cnName: "🍜 街头生活 BOSS战",
+        vnName: "🥟 Đấu Trùm Đời Sống",
+        cnTier: "关底BOSS 1 · 夜市与酒店",
+        vnTier: "Đấu Trùm 1 · Đời sống",
+        cnBossName: "🍜 西贡夜市与酒店前台 · Cô Lan",
+        vnBossName: "🥟 Chủ quán & Lễ tân Thượng Hải",
+        cols: 5,
+        rows: 5,
+        cnRounds: [
+          {
+            npcSpeak: "Chào em! Em muốn ăn gì?",
+            npcPrompt: "河粉老板问：想吃点什么？（回复：我吃牛肉河粉）",
+            targetSpeak: "Tôi ăn phở bò",
+            targetHint: "我吃牛肉河粉 → Tôi ăn phở bò",
+            parts: ["Tôi", "ăn", "phở bò"]
+          },
+          {
+            npcSpeak: "Em có bỏ rau mùi không?",
+            npcPrompt: "老板确认忌口：要放香菜吗？（回复：不要放香菜）",
+            targetSpeak: "Không bỏ rau mùi",
+            targetHint: "不要放香菜 → Không bỏ rau mùi",
+            parts: ["Không", "bỏ", "rau mùi"]
+          },
+          {
+            npcSpeak: "Chào quý khách! Quý khách muốn làm gì?",
+            npcPrompt: "酒店前台问：您好，请问办理什么？（回复：我要办理退房）",
+            targetSpeak: "Tôi muốn trả phòng",
+            targetHint: "我要办理退房 → Tôi muốn trả phòng",
+            parts: ["Tôi", "muốn", "trả phòng"]
+          }
+        ],
+        vnRounds: [
+          {
+            npcSpeak: "你好！请问你想吃点什么？",
+            npcPrompt: "Chủ quán hỏi: 你好！请问你想吃点什么？(Đáp: Tôi ăn phở bò)",
+            targetSpeak: "我吃牛肉河粉",
+            targetHint: "Tôi ăn phở bò → 我吃牛肉河粉",
+            parts: ["我", "吃", "牛肉河粉"]
+          },
+          {
+            npcSpeak: "碗里需要放香菜吗？",
+            npcPrompt: "Chủ quán hỏi: 碗里需要放香菜吗？(Đáp: Không bỏ rau mùi)",
+            targetSpeak: "不要放香菜",
+            targetHint: "Không bỏ rau mùi → 不要放香菜",
+            parts: ["不要", "放", "香菜"]
+          },
+          {
+            npcSpeak: "您好！请问需要办理什么业务？",
+            npcPrompt: "Lễ tân hỏi: 您好！请问需要办理什么业务？(Đáp: Tôi muốn trả phòng)",
+            targetSpeak: "我要办理退房",
+            targetHint: "Tôi muốn trả phòng → 我要办理退房",
+            parts: ["我要", "办理", "退房"]
+          }
+        ]
+      },
+      {
+        id: "t4_l18_boss_biz",
+        tier: 4,
+        mode: "boss_battle",
+        cnName: "💼 商业都会终极 BOSS战",
+        vnName: "💼 Đấu Trùm Thương Mại B2",
+        cnTier: "终极BOSS · 胡志明外贸谈判",
+        vnTier: "Trùm Cuối · Đàm phán B2",
+        cnBossName: "💼 越方采购总监 · Anh Minh",
+        vnBossName: "💼 Giám đốc Chuỗi cung ứng Thâm Quyến",
+        cols: 5,
+        rows: 5,
+        cnRounds: [
+          {
+            npcSpeak: "Chào đối tác! Công ty bạn cần gì?",
+            npcPrompt: "采购总监问：贵司需要什么？（回复：我们需要最新报价）",
+            targetSpeak: "Chúng tôi cần báo giá mới",
+            targetHint: "我们需要最新报价 → Chúng tôi cần báo giá mới",
+            parts: ["Chúng tôi", "cần", "báo giá mới"]
+          },
+          {
+            npcSpeak: "Khi nào hàng hóa có thể xuất kho?",
+            npcPrompt: "总监追问物流进度（回复：货物已经顺利报关）",
+            targetSpeak: "Hàng hóa đã thông quan",
+            targetHint: "货物已经顺利报关 → Hàng hóa đã thông quan",
+            parts: ["Hàng hóa", "đã", "thông quan"]
+          },
+          {
+            npcSpeak: "Rất tốt! Chúng ta ký hợp đồng nhé?",
+            npcPrompt: "总监提议签约！（回复：希望双方长期合作）",
+            targetSpeak: "Hy vọng hai bên hợp tác",
+            targetHint: "希望双方合作 → Hy vọng hai bên hợp tác",
+            parts: ["Hy vọng", "hai bên", "hợp tác"]
+          }
+        ],
+        vnRounds: [
+          {
+            npcSpeak: "你好！贵公司这次主要需要什么？",
+            npcPrompt: "Giám đốc hỏi: 贵公司这次主要需要什么？(Đáp: Chúng tôi cần báo giá mới)",
+            targetSpeak: "我们需要最新报价",
+            targetHint: "Chúng tôi cần báo giá mới → 我们需要最新报价",
+            parts: ["我们", "需要", "最新报价"]
+          },
+          {
+            npcSpeak: "请问这批货物的物流进度怎么样了？",
+            npcPrompt: "Giám đốc hỏi tiến độ: 物流进度怎么样了？(Đáp: Hàng hóa đã thông quan)",
+            targetSpeak: "货物已经顺利报关",
+            targetHint: "Hàng hóa đã thông quan → 货物已经顺利报关",
+            parts: ["货物", "已经", "顺利报关"]
+          },
+          {
+            npcSpeak: "太好了！那我们今天就签署合同吧？",
+            npcPrompt: "Giám đốc đề nghị ký hợp đồng! (Đáp: Hy vọng hai bên hợp tác)",
+            targetSpeak: "希望双方长期合作",
+            targetHint: "Hy vọng hai bên hợp tác → 希望双方长期合作",
+            parts: ["希望", "双方", "长期合作"]
+          }
+        ]
+      }
+    ];
+
+    const ITEM_BY_ID = {};
+    STAGES.forEach(st => {
+      if (st.words) {
+        st.words.forEach(w => {
+          ITEM_BY_ID[w.id] = { ...w, stageCn: st.cnName, stageVn: st.vnName };
+        });
+      }
+      if (st.sentences) {
+        st.sentences.forEach(s => {
+          ITEM_BY_ID[s.id] = {
+            id: s.id,
+            cn: s.cnFull,
+            vi: s.viFull,
+            pinyin: "",
+            cognate: true,
+            cnNote: s.cnNote,
+            vnNote: s.vnNote,
+            stageCn: st.cnName,
+            stageVn: st.vnName
+          };
+        });
+      }
+    });
+
+    /* =========================================================================
+       3. GAME STATE & PERSISTENCE
+       ========================================================================= */
+    const STORAGE_KEY = "sinoviet_cefr_18_v1";
+    let state = {
+      direction: "cn2vi", // 'cn2vi' (中国人学越语) | 'vn2cn' (越南人学中文)
+      stageIdx: 0,
+      score: 0,
+      combo: 1,
+      movesLeft: 30,
+      hearts: 5,
+      aidEnabled: true,
+      muted: false,
+      shuffleCharges: 3,
+      blastCharges: 2,
+      grid: [],
+      selectedIdx: null,
+      hintIndices: [],
+      roundEntries: [],
+      sentenceTray: [],
+      bossRoundIdx: 0,
+      bossTimer: 55,
+      bossTimerInterval: null,
+      masteredIds: [],
+      mistakeCounts: {},
+      lastSpokenText: "xin chào",
+      lastSpokenLang: "vi-VN",
+      levelOver: false
+    };
+
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.direction === "cn2vi" || parsed.direction === "vn2cn") state.direction = parsed.direction;
+          if (Array.isArray(parsed.masteredIds)) state.masteredIds = parsed.masteredIds;
+          if (parsed.mistakeCounts && typeof parsed.mistakeCounts === "object") state.mistakeCounts = parsed.mistakeCounts;
+          if (typeof parsed.stageIdx === "number" && parsed.stageIdx >= 0 && parsed.stageIdx < STAGES.length) {
+            state.stageIdx = parsed.stageIdx;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function persistSave() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          direction: state.direction,
+          masteredIds: state.masteredIds,
+          mistakeCounts: state.mistakeCounts,
+          stageIdx: state.stageIdx
+        }));
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       4. WEB AUDIO API SFX & SPEECH SYNTHESIS TTS (0.85x IN NOVICE, 1.0x HIGHER)
+       ========================================================================= */
+    let audioCtx = null;
+    function playSfx(type) {
+      if (state.muted) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        if (type === "tap") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(580, now);
+          osc.frequency.exponentialRampToValueAtTime(390, now + 0.045);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.05);
+        } else if (type === "match") {
+          const f = Math.min(940, 490 + state.combo * 55);
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.setValueAtTime(f * 1.25, now + 0.07);
+          osc.frequency.setValueAtTime(f * 1.5, now + 0.14);
+          gain.gain.setValueAtTime(0.13, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.31);
+        } else if (type === "blast") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.34);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.36);
+        } else if (type === "victory") {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(freq, now + idx * 0.09);
+            g.gain.setValueAtTime(0.12, now + idx * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.25);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(now + idx * 0.09); o.stop(now + idx * 0.09 + 0.26);
+          });
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(185, now);
+          osc.frequency.linearRampToValueAtTime(130, now + 0.16);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now); osc.stop(now + 0.18);
+        }
+      } catch (e) {}
+    }
+
+    let cachedVoices = [];
+    let toastTimer = null;
+    function refreshVoices() {
+      if ("speechSynthesis" in window) cachedVoices = window.speechSynthesis.getVoices();
+    }
+    if ("speechSynthesis" in window) {
+      refreshVoices();
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+    }
+
+    function showTtsFallbackToast(text, langCode) {
+      const toast = document.getElementById("tts-toast");
+      const txtEl = document.getElementById("tts-toast-text");
+      if (!toast || !txtEl) return;
+      const tag = langCode.startsWith("vi") ? "[VI]" : "[ZH]";
+      txtEl.textContent = `${tag} ${text}`;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add("hidden"), 1800);
+    }
+
+    function getStageSpeechRate() {
+      const stage = STAGES[state.stageIdx];
+      return stage && stage.tier === 1 ? 0.85 : 1.0;
+    }
+
+    // 本地 MP3 映射表：与 audio_manifest.json 内容一致，
+    // 由 generate_audio.py 生成。重新生成音频后同步两处标记之间的内容。
+    // AUDIO_MAP_START
+    const AUDIO_MAP = {
+      "vi:an ninh": "audio/vi_4802ba73c0fe.mp3",
+      "vi:ba": "audio/vi_07159c47ee1b.mp3",
+      "vi:ban công": "audio/vi_8e65789ea164.mp3",
+      "vi:bao nhiêu tiền": "audio/vi_aff34d14e669.mp3",
+      "vi:bàn chải": "audio/vi_b526406e6b9d.mp3",
+      "vi:bán": "audio/vi_a30dcf92f282.mp3",
+      "vi:bán buôn": "audio/vi_85e886500863.mp3",
+      "vi:bánh mì": "audio/vi_a6fddd8361d2.mp3",
+      "vi:báo giá": "audio/vi_739bf9815a1a.mp3",
+      "vi:báo giá mới": "audio/vi_86165172c3d9.mp3",
+      "vi:bây giờ": "audio/vi_e6c0842c65bd.mp3",
+      "vi:bảo hiểm": "audio/vi_f41d2b23fad0.mp3",
+      "vi:bệnh viện": "audio/vi_36c74c29dce9.mp3",
+      "vi:bị sốt": "audio/vi_2cc80bbb75f1.mp3",
+      "vi:bỏ": "audio/vi_a530c97e803e.mp3",
+      "vi:bồi thường": "audio/vi_a0868c7dbad7.mp3",
+      "vi:chiết khấu": "audio/vi_da39d3574f35.mp3",
+      "vi:chuyến bay trễ": "audio/vi_d834b177aa0c.mp3",
+      "vi:chuyển khoản": "audio/vi_9b9ba9f3d5c6.mp3",
+      "vi:chuỗi cung ứng": "audio/vi_d6f955452ccc.mp3",
+      "vi:chào em! em muốn ăn gì?": "audio/vi_b4d9574159b5.mp3",
+      "vi:chào quý khách! quý khách muốn làm gì?": "audio/vi_52a569c670c1.mp3",
+      "vi:chào đối tác! công ty bạn cần gì?": "audio/vi_2de48c8f49af.mp3",
+      "vi:chìa khóa": "audio/vi_08b0dc9b6255.mp3",
+      "vi:chúng tôi": "audio/vi_99a028a5d05a.mp3",
+      "vi:chúng tôi cần báo giá mới": "audio/vi_3e3886949961.mp3",
+      "vi:chăm sóc khách hàng": "audio/vi_746164fe534b.mp3",
+      "vi:chủ nhà": "audio/vi_bb14e185ff97.mp3",
+      "vi:cà phê sữa đá": "audio/vi_f982c617a09e.mp3",
+      "vi:cà phê đá": "audio/vi_208da75ba846.mp3",
+      "vi:cái ô": "audio/vi_3e2c349518cc.mp3",
+      "vi:công-ten-nơ": "audio/vi_92101eee7f4d.mp3",
+      "vi:căn hộ": "audio/vi_9f440b863a3f.mp3",
+      "vi:căn hộ này": "audio/vi_e672de01615f.mp3",
+      "vi:cơm rang": "audio/vi_eaf6ec4f76f4.mp3",
+      "vi:cảm cúm": "audio/vi_f0c0ea186324.mp3",
+      "vi:cảm ơn": "audio/vi_90b4d0a176a1.mp3",
+      "vi:cần": "audio/vi_bb4aaa5c3bb2.mp3",
+      "vi:cục sạc": "audio/vi_b4122ad1b45f.mp3",
+      "vi:cửa ra máy bay": "audio/vi_16e2fd97b789.mp3",
+      "vi:dùng": "audio/vi_809c2e182019.mp3",
+      "vi:dùng thẻ ngân hàng được không": "audio/vi_b0a9955132d9.mp3",
+      "vi:dị ứng": "audio/vi_e776cf449280.mp3",
+      "vi:dọn phòng": "audio/vi_11e89342db41.mp3",
+      "vi:dừng xe": "audio/vi_6a63ab437744.mp3",
+      "vi:em có bỏ rau mùi không?": "audio/vi_4b25c0c77139.mp3",
+      "vi:giao hàng": "audio/vi_d71bdefeb9cf.mp3",
+      "vi:giao hàng đến địa chỉ này": "audio/vi_62b6ca24b637.mp3",
+      "vi:giúp tôi với": "audio/vi_8685751f4254.mp3",
+      "vi:giảm giá": "audio/vi_2486f326e03d.mp3",
+      "vi:gửi": "audio/vi_21fa6a4b1882.mp3",
+      "vi:hai": "audio/vi_42810cb02db3.mp3",
+      "vi:hai bên": "audio/vi_ea7026909395.mp3",
+      "vi:hy vọng": "audio/vi_5e94b4cdbbf9.mp3",
+      "vi:hy vọng hai bên hợp tác": "audio/vi_c38d27ab5d69.mp3",
+      "vi:hy vọng hai bên hợp tác lâu dài": "audio/vi_5058bed1e1ed.mp3",
+      "vi:hàng hóa": "audio/vi_697c57bf1b43.mp3",
+      "vi:hàng hóa đã thông quan": "audio/vi_6f60f684c3f0.mp3",
+      "vi:hàng mẫu": "audio/vi_b71b17ab0206.mp3",
+      "vi:hàng mẫu trước": "audio/vi_0d9b14a88668.mp3",
+      "vi:hóa đơn": "audio/vi_b573590a90b4.mp3",
+      "vi:hải quan": "audio/vi_f7ffe4283c20.mp3",
+      "vi:hải sản": "audio/vi_6bb01bd83cd6.mp3",
+      "vi:hậu mãi": "audio/vi_08e2aa6685f8.mp3",
+      "vi:hộ chiếu": "audio/vi_b8b4b1f75c7c.mp3",
+      "vi:hợp tác": "audio/vi_adfa5055b393.mp3",
+      "vi:hợp tác lâu dài": "audio/vi_13248da83517.mp3",
+      "vi:hợp đồng": "audio/vi_603abcb9cbe1.mp3",
+      "vi:khi nào hàng hóa có thể xuất kho?": "audio/vi_c3ca3b844d0a.mp3",
+      "vi:kho hàng": "audio/vi_b5fa365a091f.mp3",
+      "vi:khách sạn": "audio/vi_7b5c5aefd02b.mp3",
+      "vi:không": "audio/vi_f2baa2281a7d.mp3",
+      "vi:không bỏ rau mùi": "audio/vi_eae5f9f70562.mp3",
+      "vi:không rau mùi": "audio/vi_cada9a7e07fd.mp3",
+      "vi:không sao": "audio/vi_532030e63cc1.mp3",
+      "vi:không vấn đề": "audio/vi_4f61988a6b77.mp3",
+      "vi:khăn giấy": "audio/vi_d419a680a6a0.mp3",
+      "vi:khăn mặt": "audio/vi_6d628ed3540d.mp3",
+      "vi:kiểm tra chất lượng": "audio/vi_c62f621c2dbc.mp3",
+      "vi:ký kết": "audio/vi_9066cf5144ea.mp3",
+      "vi:ký nhận": "audio/vi_d4e545587eeb.mp3",
+      "vi:livestream bán hàng": "audio/vi_c4fc54a98236.mp3",
+      "vi:làm thủ tục": "audio/vi_99737981de1e.mp3",
+      "vi:lợi nhuận": "audio/vi_8f8fada5a6af.mp3",
+      "vi:ma": "audio/vi_b74df323e393.mp3",
+      "vi:muốn": "audio/vi_e5da4354cdd7.mp3",
+      "vi:mà": "audio/vi_9aa531470fce.mp3",
+      "vi:má": "audio/vi_c962d6942853.mp3",
+      "vi:mã": "audio/vi_251b57143041.mp3",
+      "vi:mã xác nhận": "audio/vi_ec8e3b1e24c6.mp3",
+      "vi:mười": "audio/vi_22e78518443d.mp3",
+      "vi:mạ": "audio/vi_d0e9e6de20fb.mp3",
+      "vi:mạng wifi": "audio/vi_979fe2e64c21.mp3",
+      "vi:mả": "audio/vi_69ca42a8c810.mp3",
+      "vi:mặc thử": "audio/vi_8c55053f4db2.mp3",
+      "vi:một": "audio/vi_80e461508fc5.mp3",
+      "vi:một nửa": "audio/vi_9c42391d013a.mp3",
+      "vi:một trăm": "audio/vi_6f23d2e7f185.mp3",
+      "vi:nem rán": "audio/vi_a4ff693b48ce.mp3",
+      "vi:nghìn": "audio/vi_a64573b1bcd4.mp3",
+      "vi:ngân sách": "audio/vi_13a79613e13a.mp3",
+      "vi:nhà thuốc": "audio/vi_ef205539e946.mp3",
+      "vi:nước": "audio/vi_bc421ef12160.mp3",
+      "vi:nước nóng": "audio/vi_cb00030f8df9.mp3",
+      "vi:nước suối": "audio/vi_2af33564af51.mp3",
+      "vi:phí dịch vụ": "audio/vi_6e33dec7cce6.mp3",
+      "vi:phở bò": "audio/vi_42247e7f8f70.mp3",
+      "vi:quét mã": "audio/vi_4311531d8834.mp3",
+      "vi:rau mùi": "audio/vi_f507cfbf65e0.mp3",
+      "vi:rất": "audio/vi_c61885525886.mp3",
+      "vi:rất tốt! chúng ta ký hợp đồng nhé?": "audio/vi_1e351cd030c3.mp3",
+      "vi:rẻ": "audio/vi_aa4f77b7b8f3.mp3",
+      "vi:rẻ chút đi": "audio/vi_fbec2760b1ce.mp3",
+      "vi:rẽ phải": "audio/vi_2bc971d15d37.mp3",
+      "vi:rẽ trái": "audio/vi_6b38fe42f91f.mp3",
+      "vi:siêu thị": "audio/vi_e122e91c8f6f.mp3",
+      "vi:sân bay": "audio/vi_e9579110853d.mp3",
+      "vi:sửa chữa": "audio/vi_83c66c5aab06.mp3",
+      "vi:thang máy": "audio/vi_cce09d2f9bf1.mp3",
+      "vi:thuê": "audio/vi_fe25f90993c8.mp3",
+      "vi:thuê nhà": "audio/vi_a8bf02888ac9.mp3",
+      "vi:thuế quan": "audio/vi_ee2ded973521.mp3",
+      "vi:thuốc giảm đau": "audio/vi_8b03274dd389.mp3",
+      "vi:thông quan": "audio/vi_a8fb26253bdd.mp3",
+      "vi:thương hiệu": "audio/vi_6187457ce7df.mp3",
+      "vi:thẻ lên máy bay": "audio/vi_e1db93f27848.mp3",
+      "vi:thẻ ngân hàng": "audio/vi_039e7f401614.mp3",
+      "vi:thẻ phòng": "audio/vi_f4bb18e8d4d0.mp3",
+      "vi:thị thực": "audio/vi_c97d13ab319f.mp3",
+      "vi:thời hạn giao hàng": "audio/vi_8b6aff07c513.mp3",
+      "vi:tiền cọc": "audio/vi_c28777f1b5d7.mp3",
+      "vi:tiền mặt": "audio/vi_870da6720873.mp3",
+      "vi:tiền điện nước": "audio/vi_370506b48870.mp3",
+      "vi:trà đá": "audio/vi_a65360ee7298.mp3",
+      "vi:trăm": "audio/vi_c77092019f84.mp3",
+      "vi:trả phòng": "audio/vi_34c03de46bbb.mp3",
+      "vi:tài xế": "audio/vi_170fa116d09f.mp3",
+      "vi:tôi": "audio/vi_10957d7e40f3.mp3",
+      "vi:tôi bị": "audio/vi_854f4a4d45b5.mp3",
+      "vi:tôi bị dị ứng hải sản": "audio/vi_a936ccbb3266.mp3",
+      "vi:tôi muốn": "audio/vi_dab721249198.mp3",
+      "vi:tôi muốn làm thủ tục trả phòng": "audio/vi_f7b49d30d8ba.mp3",
+      "vi:tôi muốn thuê căn hộ này": "audio/vi_9ff5e44e4c09.mp3",
+      "vi:tôi muốn trả phòng": "audio/vi_f9bce494fd63.mp3",
+      "vi:tôi ăn phở bò": "audio/vi_c09e220abfc8.mp3",
+      "vi:tạm biệt": "audio/vi_d3dda74f1013.mp3",
+      "vi:tắc đường": "audio/vi_9cdcbcabd791.mp3",
+      "vi:tỷ giá": "audio/vi_143ca08abcf7.mp3",
+      "vi:va li": "audio/vi_0d050124cc59.mp3",
+      "vi:vui lòng": "audio/vi_25d1da9d6fee.mp3",
+      "vi:vui lòng gửi hàng mẫu trước": "audio/vi_fe48efff392a.mp3",
+      "vi:vạn": "audio/vi_447377501a09.mp3",
+      "vi:vận chuyển": "audio/vi_eb4400e78081.mp3",
+      "vi:vận đơn": "audio/vi_b7782058e40a.mp3",
+      "vi:xe máy": "audio/vi_5799819fd859.mp3",
+      "vi:xe taxi": "audio/vi_e30dc5032d72.mp3",
+      "vi:xin chào": "audio/vi_d79ae2922c29.mp3",
+      "vi:xin lỗi": "audio/vi_a35cb1885d0f.mp3",
+      "vi:xác nhận": "audio/vi_6e3a80f83c3d.mp3",
+      "vi:ít đá thôi": "audio/vi_3eaaf8bb3141.mp3",
+      "vi:ăn": "audio/vi_175a8f4284e4.mp3",
+      "vi:đi thẳng": "audio/vi_1add5110f2ed.mp3",
+      "vi:điều hòa": "audio/vi_9f79fe23d4ec.mp3",
+      "vi:điện thoại": "audio/vi_c3fefacb78db.mp3",
+      "vi:đã": "audio/vi_7420a048edb5.mp3",
+      "vi:đăng ký khám": "audio/vi_eafd5407489a.mp3",
+      "vi:được không": "audio/vi_069763d56142.mp3",
+      "vi:đầu tư": "audio/vi_188a40ee8e4c.mp3",
+      "vi:đắt quá": "audio/vi_2d579864f174.mp3",
+      "vi:đặt phòng": "audio/vi_f918cd879dee.mp3",
+      "vi:đặt đồ ăn": "audio/vi_02ac1aac2a17.mp3",
+      "vi:đến": "audio/vi_ca90c41d3d5c.mp3",
+      "vi:địa chỉ": "audio/vi_7ab3d9fd9b06.mp3",
+      "vi:địa chỉ này": "audio/vi_c3ad92eae158.mp3",
+      "vi:ưu đãi": "audio/vi_337220b27874.mp3",
+      "zh:一": "audio/zh_7941da94db2a.mp3",
+      "zh:一个": "audio/zh_8b9a14d93c3e.mp3",
+      "zh:一半": "audio/zh_e10997c55bdc.mp3",
+      "zh:一百": "audio/zh_61b0509932a1.mp3",
+      "zh:万": "audio/zh_9d0320667182.mp3",
+      "zh:三": "audio/zh_e662ff59a0da.mp3",
+      "zh:不要": "audio/zh_498957b3e388.mp3",
+      "zh:不要放香菜": "audio/zh_176f0de511b0.mp3",
+      "zh:不要香菜": "audio/zh_6c3322bad787.mp3",
+      "zh:两个": "audio/zh_80cdce8e2eb8.mp3",
+      "zh:二": "audio/zh_2d8be272c9e7.mp3",
+      "zh:交货期": "audio/zh_ff5eeee29660.mp3",
+      "zh:产品样品": "audio/zh_487fe05d2c40.mp3",
+      "zh:仓库": "audio/zh_c270fc6fc944.mp3",
+      "zh:优惠": "audio/zh_f06ebf8797b2.mp3",
+      "zh:你好": "audio/zh_7eca689f0d33.mp3",
+      "zh:你好！请问你想吃点什么？": "audio/zh_96b6902fe289.mp3",
+      "zh:你好！贵公司这次主要需要什么？": "audio/zh_12d77d3257ea.mp3",
+      "zh:供应链": "audio/zh_517854753cfe.mp3",
+      "zh:便宜": "audio/zh_86194baed33a.mp3",
+      "zh:便宜点": "audio/zh_dbff553e01d7.mp3",
+      "zh:保险": "audio/zh_b73b757f8ac0.mp3",
+      "zh:修理": "audio/zh_7d47c0f641d2.mp3",
+      "zh:停车": "audio/zh_246e2b0251bf.mp3",
+      "zh:充电器": "audio/zh_b633bafebeaf.mp3",
+      "zh:公寓": "audio/zh_44cac9b795ed.mp3",
+      "zh:关税": "audio/zh_3adb9acc4835.mp3",
+      "zh:再见": "audio/zh_8e5c0a1e4670.mp3",
+      "zh:冰咖啡": "audio/zh_9a51840ef004.mp3",
+      "zh:冰奶咖啡": "audio/zh_cd7a3212212b.mp3",
+      "zh:冰茶": "audio/zh_afe5b60203cf.mp3",
+      "zh:出租车": "audio/zh_4f5289fad3f8.mp3",
+      "zh:利润": "audio/zh_cb34019108a3.mp3",
+      "zh:办理": "audio/zh_d4f0939a113b.mp3",
+      "zh:医院": "audio/zh_071bd02a3624.mp3",
+      "zh:十": "audio/zh_181245720b77.mp3",
+      "zh:千": "audio/zh_c821e5223135.mp3",
+      "zh:卖": "audio/zh_821d5fce7800.mp3",
+      "zh:双方": "audio/zh_f593770b25c0.mp3",
+      "zh:发烧": "audio/zh_1a497bfa86ed.mp3",
+      "zh:发票": "audio/zh_0030dfafccdd.mp3",
+      "zh:可以": "audio/zh_eaa9c5c2f1ef.mp3",
+      "zh:可以用银行卡吗": "audio/zh_4dfcc91378c5.mp3",
+      "zh:右转": "audio/zh_a64e12a467ab.mp3",
+      "zh:司机": "audio/zh_7094b0e116af.mp3",
+      "zh:吃": "audio/zh_a52b77dfc6b7.mp3",
+      "zh:合作": "audio/zh_e673449dfdd0.mp3",
+      "zh:合同": "audio/zh_f5dc10e438e3.mp3",
+      "zh:吗": "audio/zh_2988084a7495.mp3",
+      "zh:品牌": "audio/zh_09307ce83952.mp3",
+      "zh:售后": "audio/zh_59bd68972f19.mp3",
+      "zh:地址": "audio/zh_7650487a8758.mp3",
+      "zh:堵车": "audio/zh_29e5a2ff0aee.mp3",
+      "zh:外卖": "audio/zh_a26614c4604d.mp3",
+      "zh:多少钱": "audio/zh_57af3610b143.mp3",
+      "zh:太好了！那我们今天就签署合同吧？": "audio/zh_95fccd6e2984.mp3",
+      "zh:太贵了": "audio/zh_f48b8a61c417.mp3",
+      "zh:妈": "audio/zh_11148107cdfb.mp3",
+      "zh:安检": "audio/zh_f843bbad9bf1.mp3",
+      "zh:客户服务": "audio/zh_2039aefc471a.mp3",
+      "zh:寄出": "audio/zh_d8f44268e9be.mp3",
+      "zh:对不起": "audio/zh_cd51c8c91eab.mp3",
+      "zh:对海鲜": "audio/zh_27e3c1eeec65.mp3",
+      "zh:少放冰": "audio/zh_7ed26cf49e03.mp3",
+      "zh:左转": "audio/zh_b1dc7fc6ac45.mp3",
+      "zh:已经": "audio/zh_d26c2b24f383.mp3",
+      "zh:希望": "audio/zh_bfde964498b8.mp3",
+      "zh:希望双方长期合作": "audio/zh_dcc063e83336.mp3",
+      "zh:快递": "audio/zh_705d54db81f6.mp3",
+      "zh:您好！请问需要办理什么业务？": "audio/zh_9d31bbd02266.mp3",
+      "zh:感冒": "audio/zh_68448a045ccd.mp3",
+      "zh:我": "audio/zh_168152545317.mp3",
+      "zh:我们": "audio/zh_ab4a85fc2ec4.mp3",
+      "zh:我们需要最新报价": "audio/zh_36087e99a7ae.mp3",
+      "zh:我吃牛肉河粉": "audio/zh_0f07b3da4225.mp3",
+      "zh:我对海鲜过敏": "audio/zh_a36eed67863d.mp3",
+      "zh:我想": "audio/zh_19a38177a797.mp3",
+      "zh:我想租这套公寓": "audio/zh_d32117a0eaa1.mp3",
+      "zh:我要": "audio/zh_74c86d18ba25.mp3",
+      "zh:我要办理退房": "audio/zh_79a5041d18d1.mp3",
+      "zh:房东": "audio/zh_238ed6f44060.mp3",
+      "zh:房卡": "audio/zh_ce4818621fe1.mp3",
+      "zh:手机": "audio/zh_9f9d36327d96.mp3",
+      "zh:手续费": "audio/zh_03c168e54ad2.mp3",
+      "zh:打扫房间": "audio/zh_8cf2a6d983e2.mp3",
+      "zh:打折": "audio/zh_ce1c94b64c04.mp3",
+      "zh:扫码支付": "audio/zh_be7679cd683e.mp3",
+      "zh:批发": "audio/zh_7c114133dc49.mp3",
+      "zh:投资": "audio/zh_aef5b45396d8.mp3",
+      "zh:折扣": "audio/zh_4091e27caec8.mp3",
+      "zh:护照": "audio/zh_74f7c68dae8f.mp3",
+      "zh:报价": "audio/zh_00bae3b97291.mp3",
+      "zh:报关": "audio/zh_80a99af2facc.mp3",
+      "zh:押金": "audio/zh_859c2d1628c1.mp3",
+      "zh:挂号": "audio/zh_4b6414cf7da0.mp3",
+      "zh:提单": "audio/zh_41e6ffe62b6b.mp3",
+      "zh:摩托车": "audio/zh_fed19a817b34.mp3",
+      "zh:放": "audio/zh_cedaabc91c5c.mp3",
+      "zh:无线网": "audio/zh_c4f91c28e8f1.mp3",
+      "zh:春卷": "audio/zh_63427af9708f.mp3",
+      "zh:最新报价": "audio/zh_74088eaa5f9d.mp3",
+      "zh:机场": "audio/zh_9fb66e93bc41.mp3",
+      "zh:样品": "audio/zh_42e0c46b9288.mp3",
+      "zh:止痛药": "audio/zh_02d7f3565f0d.mp3",
+      "zh:毛巾": "audio/zh_83fb7476dd9b.mp3",
+      "zh:水": "audio/zh_eab619fba24a.mp3",
+      "zh:水电费": "audio/zh_065ceddfba02.mp3",
+      "zh:汇率": "audio/zh_d3bc58b61996.mp3",
+      "zh:汤": "audio/zh_9c6d2f2f451d.mp3",
+      "zh:没关系": "audio/zh_ac85b3780c3c.mp3",
+      "zh:没问题": "audio/zh_2a7530b2b903.mp3",
+      "zh:法棍三明治": "audio/zh_b96dbbedb02a.mp3",
+      "zh:海关": "audio/zh_ac87a45fab54.mp3",
+      "zh:海鲜": "audio/zh_d39d8417b961.mp3",
+      "zh:炒饭": "audio/zh_2eed77ca43f6.mp3",
+      "zh:热水": "audio/zh_14fecfe93b23.mp3",
+      "zh:牙刷": "audio/zh_e2ebdc46400c.mp3",
+      "zh:牛肉河粉": "audio/zh_176dba7a788f.mp3",
+      "zh:物流": "audio/zh_ccbb7801eeb1.mp3",
+      "zh:现在": "audio/zh_505ccfb0e8b6.mp3",
+      "zh:现金": "audio/zh_e7c0908c7bcf.mp3",
+      "zh:用银行卡": "audio/zh_fa406fb2e067.mp3",
+      "zh:电梯": "audio/zh_61be0b0450cc.mp3",
+      "zh:登机口": "audio/zh_76156fb146ca.mp3",
+      "zh:登机牌": "audio/zh_b71ca3cff3a8.mp3",
+      "zh:百": "audio/zh_81ec89a2a8c4.mp3",
+      "zh:直播带货": "audio/zh_ef5e3f13b9a2.mp3",
+      "zh:直走": "audio/zh_7e1e12fb5d0d.mp3",
+      "zh:矿泉水": "audio/zh_aceb86c6bce0.mp3",
+      "zh:确认": "audio/zh_e83a256e4f5b.mp3",
+      "zh:碗里需要放香菜吗？": "audio/zh_91bcdc33d153.mp3",
+      "zh:租": "audio/zh_89855aaf8843.mp3",
+      "zh:租房": "audio/zh_a61d6176c2b9.mp3",
+      "zh:空调": "audio/zh_5656ad7a1491.mp3",
+      "zh:签收": "audio/zh_8ec216b892c5.mp3",
+      "zh:签署": "audio/zh_a26a888da27e.mp3",
+      "zh:签证": "audio/zh_7008f9c6db38.mp3",
+      "zh:糖": "audio/zh_a0b763d871b9.mp3",
+      "zh:索赔": "audio/zh_5c03478a15de.mp3",
+      "zh:纸巾": "audio/zh_1ece362b59b3.mp3",
+      "zh:航班延误": "audio/zh_84349f3169fe.mp3",
+      "zh:药店": "audio/zh_629960fd5be0.mp3",
+      "zh:行李箱": "audio/zh_acada8e844ee.mp3",
+      "zh:试穿": "audio/zh_3158b347f9da.mp3",
+      "zh:请先": "audio/zh_e62956a0e21f.mp3",
+      "zh:请先寄出产品样品": "audio/zh_b66400248ffc.mp3",
+      "zh:请帮我": "audio/zh_cadd8a41a704.mp3",
+      "zh:请送到": "audio/zh_8a806ef40756.mp3",
+      "zh:请送到这个地址": "audio/zh_16fe3b2027ad.mp3",
+      "zh:请问这批货物的物流进度怎么样了？": "audio/zh_0a39a435636e.mp3",
+      "zh:谢谢": "audio/zh_a34490b593cd.mp3",
+      "zh:货物": "audio/zh_482e2acae17d.mp3",
+      "zh:货物已经顺利报关": "audio/zh_2621c49cbcde.mp3",
+      "zh:质量检验": "audio/zh_d7cf2e5ada68.mp3",
+      "zh:超市": "audio/zh_faeff5efd32c.mp3",
+      "zh:转账": "audio/zh_acaf665ffd5e.mp3",
+      "zh:过敏": "audio/zh_dbe7c6177563.mp3",
+      "zh:这个": "audio/zh_76d3280175d0.mp3",
+      "zh:这套公寓": "audio/zh_561aaf43ad49.mp3",
+      "zh:退房": "audio/zh_3e90dfa44810.mp3",
+      "zh:酒店": "audio/zh_a48985ec8fdd.mp3",
+      "zh:钥匙": "audio/zh_02b66eb5cb62.mp3",
+      "zh:银行卡": "audio/zh_77426762f50d.mp3",
+      "zh:长期合作": "audio/zh_2393c1dc94e0.mp3",
+      "zh:阳台": "audio/zh_cb522a71c883.mp3",
+      "zh:集装箱": "audio/zh_92ddfffbe520.mp3",
+      "zh:雨伞": "audio/zh_3bd9d5ab6cf6.mp3",
+      "zh:需要": "audio/zh_df16ffceb35f.mp3",
+      "zh:非常": "audio/zh_04cdaa62a933.mp3",
+      "zh:面包": "audio/zh_e51a45076710.mp3",
+      "zh:顺利报关": "audio/zh_0dc3cf1a183e.mp3",
+      "zh:预算": "audio/zh_13d043b15fbd.mp3",
+      "zh:预订": "audio/zh_95961dd80691.mp3",
+      "zh:香菜": "audio/zh_5979ddc27049.mp3",
+      "zh:马": "audio/zh_4e2572e0c729.mp3",
+      "zh:骂": "audio/zh_aefa6b4338a7.mp3",
+      "zh:验证码": "audio/zh_983f59c9d49a.mp3",
+      "zh:麻": "audio/zh_4430d7daa79f.mp3"
+    };
+    // AUDIO_MAP_END
+
+    let currentAudio = null;
+
+    function stopCurrentSpeech() {
+      if (currentAudio) {
+        try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {}
+        currentAudio = null;
+      }
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function fallbackWebSpeech(text, langCode, rate, isBlind) {
+      if (!("speechSynthesis" in window)) {
+        if (!isBlind) showTtsFallbackToast(text, langCode);
+        return;
+      }
+      try {
+        const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
+        const prefix = langCode.split("-")[0].toLowerCase();
+        const matched =
+          voices.find(v => v.lang.toLowerCase() === langCode.toLowerCase()) ||
+          voices.find(v => v.lang.toLowerCase().startsWith(prefix));
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = langCode;
+        if (matched) utter.voice = matched;
+        utter.rate = rate;
+        utter.onerror = () => { if (!isBlind) showTtsFallbackToast(text, langCode); };
+        window.speechSynthesis.speak(utter);
+        // 设备没有对应音色时，非盲听场景才显示文字兜底；盲听绝不泄题
+        if (!matched && !isBlind) showTtsFallbackToast(text, langCode);
+      } catch (e) {
+        if (!isBlind) showTtsFallbackToast(text, langCode);
+      }
+    }
+
+    // isBlind=true 表示盲听词块：只播声音，任何兜底都不显示原文
+    function speakText(text, langCode = "vi-VN", rate = null, isBlind = false) {
+      if (state.muted || !text) return;
+      const finalRate = rate !== null ? rate : getStageSpeechRate();
+
+      // 停止上一条，防止重叠
+      stopCurrentSpeech();
+
+      const prefix = langCode.startsWith("vi") ? "vi" : "zh";
+      const key = `${prefix}:${text.trim().toLowerCase()}`;
+      const mp3Path = AUDIO_MAP[key];
+
+      // 优先播放本地 MP3；慢速复读保持音调不变形
+      if (mp3Path) {
+        currentAudio = new Audio(mp3Path);
+        currentAudio.preservesPitch = true;
+        currentAudio.playbackRate = finalRate;
+        currentAudio.play().catch(() => {
+          // 浏览器策略拦截或文件加载失败，降级为系统语音
+          fallbackWebSpeech(text, langCode, finalRate, isBlind);
+        });
+        return;
+      }
+
+      // 未命中 MP3 时使用系统语音兜底
+      fallbackWebSpeech(text, langCode, finalRate, isBlind);
+    }
+
+    /* =========================================================================
+       5. CANVAS LIGHTNING ARC & PARTICLE FX ENGINE
+       ========================================================================= */
+    const fxCanvas = document.getElementById("fx-canvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let particles = [];
+    let lightningArcs = [];
+    let floatingCallouts = [];
+
+    function resizeFxCanvas() {
+      const shell = document.getElementById("game-shell");
+      if (!shell) return;
+      const rect = shell.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      fxCanvas.width = rect.width * dpr;
+      fxCanvas.height = rect.height * dpr;
+      fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function spawnBurstAtSlots(indices, titleText, subText) {
+      const shellRect = document.getElementById("game-shell").getBoundingClientRect();
+      const pts = [];
+      indices.forEach(idx => {
+        const el = document.getElementById(`slot-${idx}`);
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        pts.push({
+          x: r.left - shellRect.left + r.width / 2,
+          y: r.top - shellRect.top + r.height / 2
+        });
+      });
+      if (pts.length === 0) return;
+
+      for (let i = 0; i < pts.length - 1; i++) {
+        lightningArcs.push({ x1: pts[i].x, y1: pts[i].y, x2: pts[i + 1].x, y2: pts[i + 1].y, life: 1.0 });
+      }
+
+      const colors = ["#FDE047", "#38BDF8", "#FB7185", "#4ADE80", "#FFFFFF"];
+      pts.forEach(pt => {
+        for (let i = 0; i < 12; i++) {
+          const angle = (Math.PI * 2 * i) / 12 + Math.random() * 0.4;
+          const speed = 1.6 + Math.random() * 3.4;
+          particles.push({
+            x: pt.x, y: pt.y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1,
+            size: 3 + Math.random() * 4,
+            color: colors[i % colors.length],
+            life: 1.0
+          });
+        }
+      });
+
+      const avgX = pts.reduce((s, p) => s + p.x, 0) / pts.length;
+      const avgY = pts.reduce((s, p) => s + p.y, 0) / pts.length;
+      floatingCallouts.push({
+        x: Math.max(92, Math.min(shellRect.width - 92, avgX)),
+        y: Math.max(145, avgY - 12),
+        text: titleText,
+        sub: subText,
+        life: 1.0
+      });
+    }
+
+    function renderFxLoop() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+
+      for (let i = lightningArcs.length - 1; i >= 0; i--) {
+        const arc = lightningArcs[i];
+        arc.life -= 0.045;
+        if (arc.life <= 0) { lightningArcs.splice(i, 1); continue; }
+        fxCtx.save();
+        fxCtx.globalAlpha = arc.life;
+        fxCtx.strokeStyle = "#67E8F9";
+        fxCtx.lineWidth = 6;
+        fxCtx.shadowColor = "#06B6D4";
+        fxCtx.shadowBlur = 14;
+        fxCtx.beginPath();
+        fxCtx.moveTo(arc.x1, arc.y1);
+        const mx = (arc.x1 + arc.x2) / 2 + (Math.random() - 0.5) * 24;
+        const my = (arc.y1 + arc.y2) / 2 + (Math.random() - 0.5) * 24;
+        fxCtx.quadraticCurveTo(mx, my, arc.x2, arc.y2);
+        fxCtx.stroke();
+        fxCtx.strokeStyle = "#FFFFFF";
+        fxCtx.lineWidth = 2.5;
+        fxCtx.stroke();
+        fxCtx.restore();
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.life -= 0.032;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        fxCtx.save();
+        fxCtx.globalAlpha = p.life;
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath();
+        fxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        fxCtx.fill();
+        fxCtx.restore();
+      }
+
+      for (let i = floatingCallouts.length - 1; i >= 0; i--) {
+        const fc = floatingCallouts[i];
+        fc.y -= 0.7; fc.life -= 0.022;
+        if (fc.life <= 0) { floatingCallouts.splice(i, 1); continue; }
+        fxCtx.save();
+        fxCtx.globalAlpha = Math.min(1, fc.life * 1.4);
+        fxCtx.textAlign = "center";
+        fxCtx.font = "900 16.5px Fredoka, 'Noto Sans SC', sans-serif";
+        fxCtx.lineWidth = 4;
+        fxCtx.strokeStyle = "#4A2506";
+        fxCtx.strokeText(fc.text, fc.x, fc.y);
+        fxCtx.fillStyle = "#FDE047";
+        fxCtx.fillText(fc.text, fc.x, fc.y);
+
+        fxCtx.font = "800 11px 'Noto Sans SC', sans-serif";
+        fxCtx.lineWidth = 3;
+        fxCtx.strokeText(fc.sub, fc.x, fc.y + 15);
+        fxCtx.fillStyle = "#FFFFFF";
+        fxCtx.fillText(fc.sub, fc.x, fc.y + 15);
+        fxCtx.restore();
+      }
+
+      requestAnimationFrame(renderFxLoop);
+    }
+
+    /* =========================================================================
+       6. MASCOT / BOSS AVATAR & BIDIRECTIONAL LOCALIZATION
+       ========================================================================= */
+    function renderMascotAvatar(isBoss) {
+      const box = document.getElementById("mascot-box");
+      if (!box) return;
+      if (!isBoss) {
+        box.innerHTML = `
+          <svg viewBox="0 0 110 96" class="w-full h-full">
+            <path d="M56 26 L104 26 L100 36 L60 36 Z" fill="#DC2626" stroke="#7C2D12" stroke-width="2"/>
+            <path d="M65 26 L68 36 M76 26 L78 36 M88 26 L88 36" stroke="#FEF3C7" stroke-width="3"/>
+            <line x1="62" y1="36" x2="62" y2="54" stroke="#78350F" stroke-width="2.5"/>
+            <line x1="98" y1="36" x2="98" y2="54" stroke="#78350F" stroke-width="2.5"/>
+            <rect x="58" y="54" width="44" height="22" rx="4" fill="#B45309" stroke="#78350F" stroke-width="2"/>
+            <circle cx="68" cy="80" r="8" fill="#78350F" stroke="#451A03" stroke-width="2"/>
+            <circle cx="92" cy="80" r="8" fill="#78350F" stroke="#451A03" stroke-width="2"/>
+            <ellipse cx="32" cy="60" rx="19" ry="22" fill="#92400E" stroke="#451A03" stroke-width="2"/>
+            <ellipse cx="32" cy="63" rx="13" ry="15" fill="#FDE68A"/>
+            <circle cx="25" cy="48" r="7" fill="#FFFFFF" stroke="#451A03" stroke-width="1.8"/>
+            <circle cx="39" cy="48" r="7" fill="#FFFFFF" stroke="#451A03" stroke-width="1.8"/>
+            <circle cx="26" cy="48" r="3.2" fill="#1F2937"/>
+            <circle cx="38" cy="48" r="3.2" fill="#1F2937"/>
+            <polygon points="29,52 35,52 32,57" fill="#F59E0B" stroke="#92400E" stroke-width="1.2"/>
+            <polygon points="8,41 32,16 56,41" fill="#FCD34D" stroke="#92400E" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M22 41 Q18 52 24 58" fill="none" stroke="#DC2626" stroke-width="1.8"/>
+          </svg>
+        `;
+      } else {
+        box.innerHTML = `
+          <svg viewBox="0 0 100 96" class="w-full h-full">
+            <circle cx="50" cy="54" r="34" fill="#FEE2E2" stroke="#991B1B" stroke-width="2.5"/>
+            <ellipse cx="50" cy="68" rx="22" ry="16" fill="#059669" stroke="#064E3B" stroke-width="2"/>
+            <circle cx="50" cy="46" r="16" fill="#FDE68A" stroke="#78350F" stroke-width="2"/>
+            <circle cx="44" cy="44" r="2.5" fill="#1F2937"/>
+            <circle cx="56" cy="44" r="2.5" fill="#1F2937"/>
+            <path d="M44 52 Q50 57 56 52" fill="none" stroke="#991B1B" stroke-width="2" stroke-linecap="round"/>
+            <polygon points="24,35 50,12 76,35" fill="#FACC15" stroke="#92400E" stroke-width="2" stroke-linejoin="round"/>
+            <text x="50" y="90" text-anchor="middle" font-size="11" font-weight="900" fill="#991B1B">BOSS</text>
+          </svg>
+        `;
+      }
+    }
+
+    function applyStaticLocalization() {
+      const t = I18N[state.direction];
+      document.documentElement.lang = t.htmlLang;
+
+      const bannerEl = document.getElementById("banner-main-title");
+      bannerEl.innerHTML = t.bannerLetters.map(item => `<span class="${item.cls}">${item.ch}</span>`).join("");
+      document.getElementById("banner-sub-title").textContent = t.bannerSub;
+
+      document.getElementById("dir-badge").textContent = t.dirBadge;
+      document.getElementById("hud-map-trigger").textContent = t.mapTrigger;
+      document.getElementById("hud-score-label").textContent = t.scoreLabel;
+      document.getElementById("preview-tab-label").textContent = t.previewTab;
+      document.getElementById("mission-mode-badge").textContent = t.missionTab;
+      document.getElementById("btn-tray-undo").textContent = t.trayUndo;
+      document.getElementById("tool-hint-lbl").textContent = t.toolHint;
+      document.getElementById("tool-listen-lbl").textContent = t.toolListen;
+      document.getElementById("tool-shuffle-lbl").textContent = t.toolShuffle;
+      document.getElementById("tool-blast-lbl").textContent = t.toolBlast;
+      document.getElementById("combo-hint-text").textContent = t.comboHint;
+      document.getElementById("footer-map-lbl").textContent = t.footerMap;
+      document.getElementById("footer-guide-lbl").textContent = t.footerGuide;
+      document.getElementById("footer-notes-lbl").textContent = t.footerNotes;
+      document.getElementById("btn-replay").textContent = t.replayBtn;
+      document.getElementById("btn-next-stage").textContent = t.nextBtn;
+    }
+
+    function toggleLearningDirection() {
+      state.direction = state.direction === "cn2vi" ? "vn2cn" : "cn2vi";
+      playSfx("tap");
+      persistSave();
+      startStage(state.stageIdx, false);
+    }
+
+    /* =========================================================================
+       7. STAGE INITIALIZATION ACROSS ALL 4 CEFR TIERS & 18 LEVELS
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function stopBossTimer() {
+      if (state.bossTimerInterval) {
+        clearInterval(state.bossTimerInterval);
+        state.bossTimerInterval = null;
+      }
+    }
+
+    function startStage(stageIndex, showPreview = false) {
+      stopBossTimer();
+      state.stageIdx = Math.max(0, Math.min(stageIndex, STAGES.length - 1));
+      const stage = STAGES[state.stageIdx];
+      const isVn2Cn = state.direction === "vn2cn";
+      const t = I18N[state.direction];
+
+      state.selectedIdx = null;
+      state.hintIndices = [];
+      state.sentenceTray = [];
+      state.levelOver = false;
+      state.combo = 1;
+      state.bossRoundIdx = 0;
+
+      applyStaticLocalization();
+
+      const bossHpWrap = document.getElementById("boss-hp-wrap");
+      const sentenceTray = document.getElementById("sentence-tray");
+      const movesLabel = document.getElementById("hud-moves-label");
+
+      bossHpWrap.classList.toggle("hidden", stage.mode !== "boss_battle");
+      sentenceTray.classList.toggle("hidden", !(stage.mode === "sentence_3" || stage.mode === "boss_battle"));
+      renderMascotAvatar(stage.mode === "boss_battle");
+
+      if (stage.mode === "novice_pair") {
+        // TIER 1: 4x4 Novice Village (Color & Pinyin Aids ON by default, 0.85x slow audio)
+        state.aidEnabled = true;
+        movesLabel.textContent = t.movesLabel;
+        state.movesLeft = 30;
+
+        const pool = shuffleArray(stage.words).slice(0, 4);
+        state.roundEntries = pool.map(w => ({ wordObj: w, isReview: false, totalPairs: 2, matchedPairs: 0 }));
+
+        const tiles = [];
+        state.roundEntries.forEach((entry, pIdx) => {
+          for (let r = 0; r < 2; r++) {
+            tiles.push({
+              kind: "word",
+              wordId: entry.wordObj.id,
+              lang: "cn",
+              text: entry.wordObj.cn,
+              pinyin: entry.wordObj.pinyin,
+              cognate: entry.wordObj.cognate,
+              paletteIdx: pIdx,
+              isReview: false,
+              isBlind: false,
+              dropAnim: true
+            });
+            tiles.push({
+              kind: "word",
+              wordId: entry.wordObj.id,
+              lang: "vi",
+              text: entry.wordObj.vi,
+              pinyin: "",
+              cognate: entry.wordObj.cognate,
+              paletteIdx: pIdx,
+              isReview: false,
+              isBlind: false,
+              dropAnim: true
+            });
+          }
+        });
+        state.grid = shuffleArray(tiles);
+        state.lastSpokenText = isVn2Cn ? pool[0].cn : pool[0].vi;
+        state.lastSpokenLang = isVn2Cn ? "zh-CN" : "vi-VN";
+
+        document.getElementById("mission-line-1").textContent = isVn2Cn
+          ? `Làng Tân Thủ A1 · ${stage.vnName} (Ghép mỗi từ 2 lần, có Pinyin hỗ trợ!)`
+          : `新手村 A1 · ${stage.cnName}（4组新词各消2次，同色提示已开！）`;
+        document.getElementById("mission-line-2").textContent = isVn2Cn
+          ? `Chạm chữ Hán nghe phát âm chậm 0.85x · Đã xóa là không lặp lại`
+          : `点击越南语词块慢速 0.85x 朗读 · 消完即入库不重复`;
+      } else if (stage.mode === "blind_trap") {
+        // TIER 2, 3, 4 Pair Modes: 5x5 Blind Listening + Tone Traps + ~30% Spaced Review
+        state.aidEnabled = false;
+        movesLabel.textContent = t.movesLabel;
+        state.movesLeft = 36;
+
+        const priorLearned = state.masteredIds
+          .filter(id => ITEM_BY_ID[id] && !stage.words.some(w => w.id === id))
+          .map(id => ITEM_BY_ID[id]);
+        const reviewCount = Math.min(priorLearned.length, 2);
+        const reviewWords = shuffleArray(priorLearned).slice(0, reviewCount);
+        const newWords = shuffleArray(stage.words).slice(0, 8 - reviewCount);
+
+        const entries = [
+          ...newWords.map(w => ({ wordObj: w, isReview: false, totalPairs: 1, matchedPairs: 0 })),
+          ...reviewWords.map(w => ({ wordObj: w, isReview: true, totalPairs: 1, matchedPairs: 0 }))
+        ];
+        state.roundEntries = entries;
+
+        // Tier 4 highlights Sino-Vietnamese cognates with fewer blind tiles so player decodes cognate roots!
+        const blindQuota = stage.tier === 4 ? 3 : 5;
+        const tiles = [];
+        entries.forEach((entry, idx) => {
+          const makeBlind = idx < blindQuota;
+          tiles.push({
+            kind: "word",
+            wordId: entry.wordObj.id,
+            lang: "cn",
+            text: entry.wordObj.cn,
+            pinyin: entry.wordObj.pinyin,
+            cognate: entry.wordObj.cognate,
+            paletteIdx: idx % 10,
+            isReview: entry.isReview,
+            isBlind: isVn2Cn && makeBlind,
+            dropAnim: true
+          });
+          tiles.push({
+            kind: "word",
+            wordId: entry.wordObj.id,
+            lang: "vi",
+            text: entry.wordObj.vi,
+            pinyin: "",
+            cognate: entry.wordObj.cognate,
+            paletteIdx: idx % 10,
+            isReview: entry.isReview,
+            isBlind: !isVn2Cn && makeBlind,
+            dropAnim: true
+          });
+        });
+
+        const trapPool = isVn2Cn ? TONE_TRAPS_VN2CN : TONE_TRAPS_CN2VI;
+        for (let k = 0; k < 9; k++) {
+          const tr = trapPool[k % trapPool.length];
+          tiles.push({
+            kind: "trap",
+            text: tr.text,
+            speakText: tr.speak,
+            speakLang: tr.lang,
+            trapHint: tr.hint,
+            paletteIdx: 5,
+            dropAnim: true
+          });
+        }
+
+        state.grid = shuffleArray(tiles);
+        state.lastSpokenText = isVn2Cn ? entries[0].wordObj.cn : entries[0].wordObj.vi;
+        state.lastSpokenLang = isVn2Cn ? "zh-CN" : "vi-VN";
+
+        if (stage.tier === 4) {
+          document.getElementById("mission-line-1").textContent = isVn2Cn
+            ? `Đô Thị B1/B2: Giải mã âm Hán-Việt + Nghe mù, tránh bẫy thanh điệu!`
+            : `商业都会 B1/B2：利用「同源」词根秒译商务词，小心声调陷阱！`;
+        } else {
+          document.getElementById("mission-line-1").textContent = isVn2Cn
+            ? `Thử thách ${stage.vnName}: Bấm「Nghe mù 🔊」tìm nghĩa Việt, tránh bẫy thanh điệu!`
+            : `${stage.cnName}：点「盲听词块🔊」听音配中文，小心紫框声调陷阱！`;
+        }
+        document.getElementById("mission-line-2").textContent = isVn2Cn
+          ? `Đã tắt Pinyin & màu gợi ý · Trộn ${reviewCount} từ ôn tập (Ôn)`
+          : `已默认关闭色标（语速 1.0x）· 混入 ${reviewCount} 组已学温故词`;
+      } else if (stage.mode === "sentence_3") {
+        // TIER 3 & TIER 4: 5x5 Three-Word Sentence Assembly
+        state.aidEnabled = false;
+        movesLabel.textContent = t.movesLabel;
+        state.movesLeft = 36;
+
+        const chosen = shuffleArray(stage.sentences).slice(0, Math.min(6, stage.sentences.length));
+        state.roundEntries = chosen.map(s => ({ senObj: s, completed: false }));
+
+        const tiles = [];
+        chosen.forEach((sen, sIdx) => {
+          const parts = isVn2Cn ? sen.cnParts : sen.viParts;
+          parts.forEach((partTxt, pIdx) => {
+            tiles.push({
+              kind: "sen_part",
+              senId: sen.id,
+              partIdx: pIdx,
+              text: partTxt,
+              lang: isVn2Cn ? "cn" : "vi",
+              paletteIdx: (sIdx * 2 + pIdx) % 10,
+              dropAnim: true
+            });
+          });
+        });
+
+        const fillerPool = isVn2Cn
+          ? ["你好", "谢谢", "一个", "两个", "便宜", "摩托车", "水", "发票", "机场", "优惠", "确认", "现在", "非常"]
+          : ["xin chào", "cảm ơn", "một", "hai", "rẻ", "xe máy", "nước", "hóa đơn", "sân bay", "ưu đãi", "xác nhận", "bây giờ", "rất"];
+        let fIdx = 0;
+        while (tiles.length < 25) {
+          tiles.push({
+            kind: "filler",
+            text: fillerPool[fIdx % fillerPool.length],
+            lang: isVn2Cn ? "cn" : "vi",
+            paletteIdx: (fIdx + 3) % 10,
+            dropAnim: true
+          });
+          fIdx++;
+        }
+
+        state.grid = shuffleArray(tiles);
+        state.lastSpokenText = isVn2Cn ? chosen[0].cnFull : chosen[0].viFull;
+        state.lastSpokenLang = isVn2Cn ? "zh-CN" : "vi-VN";
+
+        document.getElementById("mission-line-1").textContent = isVn2Cn
+          ? `Ghép 3 mảnh từ theo đúng trật tự câu tiếng Trung (Định ngữ trước)!`
+          : `按越南语地道语序依次点选 3 个词块拼成整句！`;
+        document.getElementById("mission-line-2").textContent = isVn2Cn
+          ? `Bấm vào mục tiêu phía trên để nghe mẫu câu hoàn chỉnh`
+          : `点击上方目标句胶囊可先听完整句发音`;
+        renderSentenceTraySlots();
+      } else if (stage.mode === "boss_battle") {
+        // TIER 4: Dual Street & Business Boss Battles (55s Countdown + 3 Rounds)
+        state.aidEnabled = false;
+        movesLabel.textContent = t.timeLabel;
+        state.bossTimer = 55;
+        state.movesLeft = state.bossTimer;
+
+        const rounds = isVn2Cn ? stage.vnRounds : stage.cnRounds;
+        state.roundEntries = rounds.map(r => ({ roundObj: r, cleared: false }));
+
+        const tiles = [];
+        rounds.forEach((r, rIdx) => {
+          r.parts.forEach((partTxt, pIdx) => {
+            tiles.push({
+              kind: "boss_part",
+              roundIdx: rIdx,
+              partIdx: pIdx,
+              text: partTxt,
+              lang: isVn2Cn ? "cn" : "vi",
+              paletteIdx: (rIdx * 3 + pIdx) % 10,
+              dropAnim: true
+            });
+          });
+        });
+
+        const fillers = isVn2Cn
+          ? ["冰咖啡", "冰茶", "面包", "太贵了", "便宜", "对不起", "再见", "机场", "出租车", "一百", "发票", "样品", "仓库", "关税", "预算", "利润"]
+          : ["cà phê đá", "trà đá", "bánh mì", "đắt quá", "rẻ", "xin lỗi", "tạm biệt", "sân bay", "xe taxi", "một trăm", "hóa đơn", "hàng mẫu", "kho hàng", "thuế quan", "ngân sách", "lợi nhuận"];
+        fillers.forEach((txt, i) => {
+          tiles.push({
+            kind: "filler",
+            text: txt,
+            lang: isVn2Cn ? "cn" : "vi",
+            paletteIdx: i % 10,
+            dropAnim: true
+          });
+        });
+
+        state.grid = shuffleArray(tiles);
+        updateBossPromptUI();
+        renderSentenceTraySlots();
+
+        state.bossTimerInterval = setInterval(() => {
+          if (state.levelOver) { stopBossTimer(); return; }
+          state.bossTimer -= 1;
+          state.movesLeft = state.bossTimer;
+          updateHUD();
+          if (state.bossTimer <= 0) {
+            stopBossTimer();
+            state.hearts = Math.max(1, state.hearts - 1);
+            state.bossTimer = 35;
+            state.movesLeft = 35;
+            playSfx("wrong");
+            updateHUD();
+          }
+        }, 1000);
+      }
+
+      refreshTargetPills();
+      updateAidButtonUI();
+      updateHUD();
+      renderBoard();
+      persistSave();
+      setTimeout(resizeFxCanvas, 40);
+
+      if (showPreview) openQuickPreviewModal();
+    }
+
+    function updateBossPromptUI() {
+      const stage = STAGES[state.stageIdx];
+      const isVn2Cn = state.direction === "vn2cn";
+      const rounds = isVn2Cn ? stage.vnRounds : stage.cnRounds;
+      const round = rounds[state.bossRoundIdx];
+      if (!round) return;
+
+      document.getElementById("boss-name-label").textContent = isVn2Cn ? stage.vnBossName : stage.cnBossName;
+      document.getElementById("boss-round-label").textContent = `${state.bossRoundIdx + 1}/${rounds.length}`;
+      const hpPct = Math.max(0, ((rounds.length - state.bossRoundIdx) / rounds.length) * 100);
+      document.getElementById("boss-hp-fill").style.width = `${hpPct}%`;
+
+      document.getElementById("mission-line-1").textContent = round.npcPrompt;
+      document.getElementById("mission-line-2").textContent = `🗣️ "${round.npcSpeak}"`;
+      state.lastSpokenText = round.npcSpeak;
+      state.lastSpokenLang = isVn2Cn ? "zh-CN" : "vi-VN";
+      setTimeout(() => speakText(round.npcSpeak, state.lastSpokenLang, 0.92), 250);
+    }
+
+    function renderSentenceTraySlots() {
+      const slotsEl = document.getElementById("sentence-slots");
+      if (!slotsEl) return;
+      const t = I18N[state.direction];
+      let html = "";
+      for (let i = 0; i < 3; i++) {
+        const item = state.sentenceTray[i];
+        if (item) {
+          html += `
+            <div class="flex-1 h-7 px-1.5 rounded-lg bg-[#FEF08A] border-2 border-[#B45309] flex items-center justify-center text-[10px] font-black text-[#4A2506] truncate">
+              ${item.tile.text}
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="flex-1 h-7 px-1 rounded-lg bg-[#E6CCA8] border border-dashed border-[#8A5828] flex items-center justify-center text-[9px] font-bold text-[#8A5828] whitespace-nowrap">
+              ${t.traySlotPrefix} ${i + 1}
+            </div>
+          `;
+        }
+      }
+      slotsEl.innerHTML = html;
+    }
+
+    function clearSentenceTray() {
+      if (state.sentenceTray.length === 0) return;
+      playSfx("tap");
+      state.sentenceTray = [];
+      renderSentenceTraySlots();
+      renderBoard();
+    }
+
+    function refreshTargetPills() {
+      const row = document.getElementById("target-pills-row");
+      if (!row) return;
+      const stage = STAGES[state.stageIdx];
+      const isVn2Cn = state.direction === "vn2cn";
+      const t = I18N[state.direction];
+
+      if (stage.mode === "novice_pair" || stage.mode === "blind_trap") {
+        const remainingIds = new Set(state.grid.filter(cell => cell && cell.kind === "word").map(cell => cell.wordId));
+        const active = state.roundEntries.filter(e => remainingIds.has(e.wordObj.id)).slice(0, 3);
+        row.innerHTML = active.map((entry, i) => {
+          const w = entry.wordObj;
+          const pal = `pal-${i % 10}`;
+          const rev = entry.isReview ? `<span class="px-1 rounded bg-[#FEF08A] text-[#92400E] text-[8px] font-black">${t.reviewBadge}</span>` : "";
+          const speakPhrase = isVn2Cn ? w.cn : w.vi;
+          const speakLang = isVn2Cn ? "zh-CN" : "vi-VN";
+
+          const leftBadge = isVn2Cn ? w.vi : w.cn;
+          const rightText = stage.mode === "blind_trap"
+            ? `🔊${t.blindTileLabel}`
+            : (isVn2Cn ? `${w.cn}${state.aidEnabled && w.pinyin ? `(${w.pinyin})` : ""}` : w.vi);
+
+          return `
+            <button onclick="speakText('${speakPhrase.replace(/'/g, "\\'")}', '${speakLang}', null, true)" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-[#FFFBF2] border border-[#C69C6D] shrink-0 active:scale-95 transition">
+              <span class="${pal} px-1.5 py-0.5 rounded text-[9px] font-black text-white leading-none">${leftBadge}</span>
+              <span class="text-[8px] font-black text-[#8A5828]">↔</span>
+              <span class="text-[9px] font-black text-[#4A2506] leading-none">${rightText}</span>
+              ${rev}
+            </button>
+          `;
+        }).join("");
+      } else if (stage.mode === "sentence_3") {
+        const active = state.roundEntries.filter(e => !e.completed).slice(0, 2);
+        row.innerHTML = active.map((entry, i) => {
+          const s = entry.senObj;
+          const promptTxt = isVn2Cn ? s.viFull : s.cnFull;
+          const targetFull = isVn2Cn ? s.cnFull : s.viFull;
+          const speakLang = isVn2Cn ? "zh-CN" : "vi-VN";
+          return `
+            <button onclick="speakText('${targetFull.replace(/'/g, "\\'")}', '${speakLang}', 0.9, true)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FFFBF2] border border-[#C69C6D] shrink-0 active:scale-95 transition">
+              <span class="pal-${i + 2} px-1.5 py-0.5 rounded text-[8.5px] font-black text-white leading-none">${isVn2Cn ? "Dịch" : "目标句"}</span>
+              <span class="text-[9.5px] font-black text-[#4A2506] leading-none">${promptTxt}</span>
+              <span class="text-[9px]">🔊</span>
+            </button>
+          `;
+        }).join("");
+      } else if (stage.mode === "boss_battle") {
+        const rounds = isVn2Cn ? stage.vnRounds : stage.cnRounds;
+        const round = rounds[state.bossRoundIdx];
+        if (!round) { row.innerHTML = ""; return; }
+        const speakLang = isVn2Cn ? "zh-CN" : "vi-VN";
+        row.innerHTML = `
+          <button onclick="speakText('${round.targetSpeak.replace(/'/g, "\\'")}', '${speakLang}', 0.9, true)" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-[#FEF2F2] border border-[#DC2626] shrink-0 active:scale-95 transition">
+            <span class="px-1.5 py-0.5 rounded bg-[#DC2626] text-[8.5px] font-black text-white leading-none">${isVn2Cn ? "Đáp lại" : "回应指令"}</span>
+            <span class="text-[9.5px] font-black text-[#991B1B] leading-none">${round.targetHint} 🔊</span>
+          </button>
+        `;
+      }
+    }
+
+    /* =========================================================================
+       8. BOARD RENDERING & INTERACTION LOGIC
+       ========================================================================= */
+    function renderBoard(shakeIndices = []) {
+      const boardEl = document.getElementById("board-grid");
+      if (!boardEl) return;
+
+      const stage = STAGES[state.stageIdx];
+      const isVn2Cn = state.direction === "vn2cn";
+      const t = I18N[state.direction];
+
+      boardEl.style.gridTemplateColumns = `repeat(${stage.cols}, minmax(0, 1fr))`;
+      boardEl.style.gridTemplateRows = `repeat(${stage.rows}, minmax(0, 1fr))`;
+
+      const inTrayIndices = new Set(state.sentenceTray.map(item => item.gridIdx));
+
+      boardEl.innerHTML = state.grid.map((tile, idx) => {
+        if (!tile) return `<div id="slot-${idx}" class="board-slot"></div>`;
+
+        const isSelected = state.selectedIdx === idx || inTrayIndices.has(idx);
+        const isHint = state.hintIndices.includes(idx);
+        const isShake = shakeIndices.includes(idx);
+        const dropClass = tile.dropAnim ? "tile-drop" : "";
+        tile.dropAnim = false;
+
+        // Combo Special Tiles (⚡ Lightning / 🧨 Bomb)
+        if (tile.kind === "special") {
+          const pal = tile.specialType === "lightning" ? "pal-lightning" : "pal-bomb";
+          const icon = tile.specialType === "lightning" ? "⚡" : "🧨";
+          const label = tile.specialType === "lightning"
+            ? (isVn2Cn ? "Sấm Sét" : "声调闪电")
+            : (isVn2Cn ? "Bom Nổ" : "汉越炸弹");
+          return `
+            <div id="slot-${idx}" class="board-slot">
+              <button onclick="handleTileClick(${idx})" class="candy-tile ${pal} special-tile-anim ${dropClass} ${isShake ? "tile-shake" : ""}">
+                <span class="text-[17px] leading-none">${icon}</span>
+                <span class="tile-word-text text-[9px] mt-0.5">${label}</span>
+              </button>
+            </div>
+          `;
+        }
+
+        // Blind Audio Tile
+        if (tile.isBlind) {
+          return `
+            <div id="slot-${idx}" class="board-slot">
+              <button onclick="handleTileClick(${idx})" class="candy-tile pal-4 ${dropClass} ${isSelected ? "selected" : ""} ${isHint ? "hint-glow" : ""} ${isShake ? "tile-shake" : ""}">
+                <span class="text-[16px] leading-none blind-speaker-pulse">🔊</span>
+                <span class="tile-word-text text-[9.5px] mt-0.5">${t.blindTileLabel}</span>
+              </button>
+            </div>
+          `;
+        }
+
+        // Purple Tone Trap Tile
+        if (tile.kind === "trap") {
+          return `
+            <div id="slot-${idx}" class="board-slot">
+              <button onclick="handleTileClick(${idx})" class="candy-tile pal-trap ${dropClass} ${isShake ? "tile-shake" : ""}">
+                <span class="absolute top-0.5 right-1 text-[8px] opacity-85">⚠️</span>
+                <span class="tile-word-text text-[12px]">${tile.text}</span>
+              </button>
+            </div>
+          `;
+        }
+
+        // Standard Word / Sentence Part Tile
+        const palNum = state.aidEnabled
+          ? tile.paletteIdx
+          : (tile.lang === "cn" ? (tile.paletteIdx * 2) % 10 : (tile.paletteIdx * 2 + 5) % 10);
+
+        const showPinyin = isVn2Cn && tile.lang === "cn" && state.aidEnabled && tile.pinyin;
+        const isTargetLangTile = (isVn2Cn && tile.lang === "cn") || (!isVn2Cn && tile.lang === "vi");
+
+        const len = tile.text.length;
+        let fontClass = "text-[13.5px]";
+        if (stage.cols === 4) {
+          fontClass = len <= 2 ? "text-[17px]" : len <= 6 ? "text-[14px]" : "text-[11px]";
+        } else {
+          fontClass = len <= 2 ? "text-[14px]" : len <= 8 ? "text-[11.5px]" : "text-[9.5px]";
+        }
+
+        let topBadge = "";
+        if (tile.isReview) {
+          topBadge = `<span class="absolute top-0.5 right-0.5 px-1 rounded bg-[#FEF08A] border border-[#92400E] text-[7.5px] font-black text-[#78350F] leading-tight z-10">${t.reviewBadge}</span>`;
+        } else if (stage.tier === 4 && tile.cognate && tile.kind === "word") {
+          topBadge = `<span class="absolute top-0.5 right-0.5 px-1 rounded bg-[#CCFBF1] border border-[#0F766E] text-[7px] font-black text-[#115E59] leading-tight z-10">${t.cognateBadge}</span>`;
+        }
+
+        const speakerMini = isTargetLangTile
+          ? `<span class="text-[8px] opacity-85 leading-none mt-0.5 z-10">🔊</span>`
+          : "";
+
+        return `
+          <div id="slot-${idx}" class="board-slot">
+            <button onclick="handleTileClick(${idx})" class="candy-tile pal-${palNum} ${dropClass} ${isSelected ? "selected" : ""} ${isHint ? "hint-glow" : ""} ${isShake ? "tile-shake" : ""}">
+              ${topBadge}
+              ${showPinyin ? `<span class="tile-pinyin-text text-[8px] mb-0.5">${tile.pinyin}</span>` : ""}
+              <span class="tile-word-text ${fontClass}">${tile.text}</span>
+              ${speakerMini}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function applyBoardGravity(cols, rows) {
+      for (let c = 0; c < cols; c++) {
+        const colItems = [];
+        for (let r = rows - 1; r >= 0; r--) {
+          const idx = r * cols + c;
+          if (state.grid[idx] !== null) colItems.push(state.grid[idx]);
+        }
+        for (let r = rows - 1; r >= 0; r--) {
+          const idx = r * cols + c;
+          const item = colItems[rows - 1 - r] || null;
+          if (item && state.grid[idx] !== item) item.dropAnim = true;
+          state.grid[idx] = item;
+        }
+      }
+    }
+
+    function handleTileClick(idx) {
+      if (state.levelOver) return;
+      const tile = state.grid[idx];
+      if (!tile) return;
+
+      const t = I18N[state.direction];
+      const isVn2Cn = state.direction === "vn2cn";
+      state.hintIndices = [];
+
+      // 1. Combo Special Tile (⚡ Lightning / 🧨 Bomb)
+      if (tile.kind === "special") {
+        triggerSpecialTileExplosion(idx, tile);
+        return;
+      }
+
+      // 2. Tone Trap Tile
+      if (tile.kind === "trap") {
+        playSfx("wrong");
+        speakText(tile.speakText, tile.speakLang, 0.85, true);
+        state.combo = 1;
+        state.movesLeft = Math.max(0, state.movesLeft - 1);
+        updateHUD();
+        renderBoard([idx]);
+        spawnBurstAtSlots([idx], t.trapCallout, tile.trapHint);
+        setTimeout(() => renderBoard(), 360);
+        return;
+      }
+
+      const stage = STAGES[state.stageIdx];
+
+      // 3. Pair Matching (Levels 1-11 & 13-15)
+      if (stage.mode === "novice_pair" || stage.mode === "blind_trap") {
+        playSfx("tap");
+        const speakLang = tile.lang === "vi" ? "vi-VN" : "zh-CN";
+        const isTargetTile = (isVn2Cn && tile.lang === "cn") || (!isVn2Cn && tile.lang === "vi");
+        if (isTargetTile) {
+          state.lastSpokenText = tile.text;
+          state.lastSpokenLang = speakLang;
+        }
+        speakText(tile.text, speakLang, null, tile.isBlind);
+
+        if (state.selectedIdx === null) {
+          state.selectedIdx = idx;
+          renderBoard();
+          return;
+        }
+        if (state.selectedIdx === idx) {
+          state.selectedIdx = null;
+          renderBoard();
+          return;
+        }
+
+        const prevIdx = state.selectedIdx;
+        const prevTile = state.grid[prevIdx];
+        state.selectedIdx = null;
+
+        if (prevTile && prevTile.kind === "word" && prevTile.wordId === tile.wordId && prevTile.lang !== tile.lang) {
+          resolveWordPairMatch(prevIdx, idx, tile.wordId);
+        } else {
+          playSfx("wrong");
+          state.combo = 1;
+          state.movesLeft = Math.max(0, state.movesLeft - 1);
+          if (prevTile?.wordId) recordMistake(prevTile.wordId);
+          if (tile.wordId) recordMistake(tile.wordId);
+          updateHUD();
+          renderBoard([prevIdx, idx]);
+          setTimeout(() => { renderBoard(); checkStageCompletion(); }, 360);
+        }
+        return;
+      }
+
+      // 4. Three-Word Sentence Assembly & Boss Battles (Levels 12, 16, 17, 18)
+      if (stage.mode === "sentence_3" || stage.mode === "boss_battle") {
+        playSfx("tap");
+        const speakLang = isVn2Cn ? "zh-CN" : "vi-VN";
+        speakText(tile.text, speakLang, 0.92);
+
+        const existingPos = state.sentenceTray.findIndex(item => item.gridIdx === idx);
+        if (existingPos !== -1) {
+          state.sentenceTray.splice(existingPos, 1);
+          renderSentenceTraySlots();
+          renderBoard();
+          return;
+        }
+
+        if (state.sentenceTray.length < 3) {
+          state.sentenceTray.push({ gridIdx: idx, tile });
+          renderSentenceTraySlots();
+          renderBoard();
+        }
+
+        if (state.sentenceTray.length === 3) {
+          evaluateThreeWordSentence();
+        }
+      }
+    }
+
+    function resolveWordPairMatch(idxA, idxB, wordId) {
+      const stage = STAGES[state.stageIdx];
+      const t = I18N[state.direction];
+      const isVn2Cn = state.direction === "vn2cn";
+
+      playSfx("match");
+      const gained = 120 * state.combo;
+      state.score += gained;
+      state.combo = Math.min(8, state.combo + 1);
+      state.movesLeft = Math.max(0, state.movesLeft - 1);
+
+      const wordObj = ITEM_BY_ID[wordId];
+      if (wordObj) {
+        const targetPronounce = isVn2Cn ? wordObj.cn : wordObj.vi;
+        const targetLang = isVn2Cn ? "zh-CN" : "vi-VN";
+        spawnBurstAtSlots(
+          [idxA, idxB],
+          state.combo >= 3 ? `COMBO ×${state.combo}!` : t.matchCallout,
+          `+${gained} (${wordObj.cn} ↔ ${wordObj.vi})`
+        );
+        setTimeout(() => speakText(targetPronounce, targetLang), 120);
+      }
+
+      state.grid[idxA] = null;
+      state.grid[idxB] = null;
+
+      const entry = state.roundEntries.find(e => e.wordObj && e.wordObj.id === wordId);
+      if (entry) {
+        entry.matchedPairs += 1;
+        if (entry.matchedPairs >= entry.totalPairs && !state.masteredIds.includes(wordId)) {
+          state.masteredIds.push(wordId);
+        }
+      }
+
+      applyBoardGravity(stage.cols, stage.rows);
+      maybeSpawnComboSpecialTile();
+      persistSave();
+      refreshTargetPills();
+      updateHUD();
+      renderBoard();
+      checkStageCompletion();
+    }
+
+    function evaluateThreeWordSentence() {
+      const stage = STAGES[state.stageIdx];
+      const t = I18N[state.direction];
+      const isVn2Cn = state.direction === "vn2cn";
+      const trayItems = [...state.sentenceTray];
+      const slotIndices = trayItems.map(i => i.gridIdx);
+
+      if (stage.mode === "sentence_3") {
+        const firstSenId = trayItems[0].tile.senId;
+        const isValid =
+          firstSenId &&
+          trayItems.every((item, orderIdx) => item.tile.kind === "sen_part" && item.tile.senId === firstSenId && item.tile.partIdx === orderIdx);
+
+        setTimeout(() => {
+          state.sentenceTray = [];
+          renderSentenceTraySlots();
+
+          if (isValid) {
+            playSfx("match");
+            const gained = 300 * state.combo;
+            state.score += gained;
+            state.combo = Math.min(8, state.combo + 1);
+            const senObj = ITEM_BY_ID[firstSenId];
+            slotIndices.forEach(i => { state.grid[i] = null; });
+            const entry = state.roundEntries.find(e => e.senObj && e.senObj.id === firstSenId);
+            if (entry) entry.completed = true;
+            if (!state.masteredIds.includes(firstSenId)) state.masteredIds.push(firstSenId);
+
+            if (senObj) {
+              const targetSentence = isVn2Cn ? senObj.cn : senObj.vi;
+              const targetLang = isVn2Cn ? "zh-CN" : "vi-VN";
+              spawnBurstAtSlots(slotIndices, t.sentenceCallout, `${senObj.cn} ↔ ${senObj.vi}`);
+              speakText(targetSentence, targetLang, 0.92);
+            }
+            applyBoardGravity(stage.cols, stage.rows);
+            maybeSpawnComboSpecialTile();
+            persistSave();
+            refreshTargetPills();
+            updateHUD();
+            renderBoard();
+            checkStageCompletion();
+          } else {
+            playSfx("wrong");
+            state.combo = 1;
+            state.movesLeft = Math.max(0, state.movesLeft - 1);
+            spawnBurstAtSlots(slotIndices, t.sentenceWrong, t.sentenceWrongSub);
+            updateHUD();
+            renderBoard(slotIndices);
+            setTimeout(() => renderBoard(), 360);
+          }
+        }, 220);
+      } else if (stage.mode === "boss_battle") {
+        const targetRoundIdx = state.bossRoundIdx;
+        const isValid = trayItems.every(
+          (item, orderIdx) =>
+            item.tile.kind === "boss_part" &&
+            item.tile.roundIdx === targetRoundIdx &&
+            item.tile.partIdx === orderIdx
+        );
+
+        setTimeout(() => {
+          state.sentenceTray = [];
+          renderSentenceTraySlots();
+
+          if (isValid) {
+            playSfx("match");
+            const rounds = isVn2Cn ? stage.vnRounds : stage.cnRounds;
+            const roundObj = rounds[targetRoundIdx];
+            const gained = 450 * state.combo;
+            state.score += gained;
+            state.combo = Math.min(8, state.combo + 1);
+            slotIndices.forEach(i => { state.grid[i] = null; });
+
+            spawnBurstAtSlots(slotIndices, t.bossHit, `${roundObj.targetSpeak} (+${gained})`);
+            speakText(roundObj.targetSpeak, isVn2Cn ? "zh-CN" : "vi-VN", 0.92);
+
+            applyBoardGravity(stage.cols, stage.rows);
+            state.bossRoundIdx += 1;
+            updateHUD();
+            renderBoard();
+
+            if (state.bossRoundIdx >= rounds.length) {
+              checkStageCompletion(true);
+            } else {
+              updateBossPromptUI();
+              refreshTargetPills();
+            }
+          } else {
+            playSfx("wrong");
+            state.combo = 1;
+            state.bossTimer = Math.max(3, state.bossTimer - 4);
+            state.movesLeft = state.bossTimer;
+            spawnBurstAtSlots(slotIndices, t.bossMiss, t.bossMissSub);
+            updateHUD();
+            renderBoard(slotIndices);
+            setTimeout(() => renderBoard(), 360);
+          }
+        }, 220);
+      }
+    }
+
+    /* =========================================================================
+       9. COMBO ×3 SPECIAL TILES (⚡ LIGHTNING & 🧨 BOMB)
+       ========================================================================= */
+    function maybeSpawnComboSpecialTile() {
+      if (state.combo < 3) return;
+      const emptyIndices = [];
+      state.grid.forEach((cell, idx) => {
+        if (cell === null) emptyIndices.push(idx);
+      });
+      if (emptyIndices.length === 0) return;
+
+      const targetIdx = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+      const specialType = Math.random() < 0.5 ? "lightning" : "bomb";
+      state.grid[targetIdx] = {
+        kind: "special",
+        specialType,
+        dropAnim: true
+      };
+    }
+
+    function triggerSpecialTileExplosion(centerIdx, tile) {
+      playSfx("blast");
+      const stage = STAGES[state.stageIdx];
+      const t = I18N[state.direction];
+      const isVn2Cn = state.direction === "vn2cn";
+      const cols = stage.cols;
+      const rows = stage.rows;
+      const r0 = Math.floor(centerIdx / cols);
+      const c0 = centerIdx % cols;
+
+      const affected = [centerIdx];
+      if (tile.specialType === "lightning") {
+        for (let c = 0; c < cols; c++) {
+          const idx = r0 * cols + c;
+          if (!affected.includes(idx) && state.grid[idx]) affected.push(idx);
+        }
+      } else {
+        for (let dr = -1; dr <= 1; dr++) {
+          for (let dc = -1; dc <= 1; dc++) {
+            const nr = r0 + dr;
+            const nc = c0 + dc;
+            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+              const idx = nr * cols + nc;
+              if (!affected.includes(idx) && state.grid[idx]) affected.push(idx);
+            }
+          }
+        }
+      }
+
+      let spokenSample = "";
+      affected.forEach(idx => {
+        const cell = state.grid[idx];
+        if (!cell) return;
+        if (cell.kind === "word" && cell.wordId) {
+          const partnerIdx = state.grid.findIndex((other, oIdx) => oIdx !== idx && other && other.kind === "word" && other.wordId === cell.wordId);
+          if (partnerIdx !== -1) state.grid[partnerIdx] = null;
+          const entry = state.roundEntries.find(e => e.wordObj && e.wordObj.id === cell.wordId);
+          if (entry) entry.matchedPairs = entry.totalPairs;
+          if (!state.masteredIds.includes(cell.wordId)) state.masteredIds.push(cell.wordId);
+          if (!spokenSample && ITEM_BY_ID[cell.wordId]) {
+            spokenSample = isVn2Cn ? ITEM_BY_ID[cell.wordId].cn : ITEM_BY_ID[cell.wordId].vi;
+          }
+        } else if (cell.kind === "sen_part" && cell.senId) {
+          state.grid.forEach((other, oIdx) => {
+            if (other && other.kind === "sen_part" && other.senId === cell.senId) state.grid[oIdx] = null;
+          });
+          const entry = state.roundEntries.find(e => e.senObj && e.senObj.id === cell.senId);
+          if (entry) entry.completed = true;
+          if (!spokenSample && ITEM_BY_ID[cell.senId]) {
+            spokenSample = isVn2Cn ? ITEM_BY_ID[cell.senId].cn : ITEM_BY_ID[cell.senId].vi;
+          }
+        } else if (cell.kind === "boss_part") {
+          return;
+        }
+        state.grid[idx] = null;
+      });
+
+      const bonus = 350;
+      state.score += bonus;
+      spawnBurstAtSlots(
+        affected,
+        tile.specialType === "lightning" ? t.lightningTitle : t.bombTitle,
+        `+${bonus}`
+      );
+      if (spokenSample) speakText(spokenSample, isVn2Cn ? "zh-CN" : "vi-VN", 0.92);
+
+      applyBoardGravity(cols, rows);
+      persistSave();
+      refreshTargetPills();
+      updateHUD();
+      renderBoard();
+      checkStageCompletion();
+    }
+
+    function recordMistake(wordId) {
+      if (!wordId || !ITEM_BY_ID[wordId]) return;
+      state.mistakeCounts[wordId] = (state.mistakeCounts[wordId] || 0) + 1;
+      persistSave();
+      updateNotebookBadge();
+    }
+
+    function checkStageCompletion(forceBossWin = false) {
+      const stage = STAGES[state.stageIdx];
+      const t = I18N[state.direction];
+      const isVn2Cn = state.direction === "vn2cn";
+      let isDone = false;
+
+      if (stage.mode === "boss_battle") {
+        const rounds = isVn2Cn ? stage.vnRounds : stage.cnRounds;
+        isDone = forceBossWin || state.bossRoundIdx >= rounds.length;
+      } else if (stage.mode === "sentence_3") {
+        isDone = !state.grid.some(cell => cell && cell.kind === "sen_part");
+      } else {
+        isDone = !state.grid.some(cell => cell && cell.kind === "word");
+      }
+
+      if (isDone) {
+        stopBossTimer();
+        state.levelOver = true;
+        playSfx("victory");
+        setTimeout(() => {
+          document.getElementById("clear-emoji").textContent = stage.mode === "boss_battle" ? "👑🎊" : "🏆🎉";
+          document.getElementById("clear-title").textContent =
+            stage.mode === "boss_battle" ? t.bossClearTitle : `${isVn2Cn ? stage.vnName : stage.cnName} · ${t.clearTitle}`;
+          document.getElementById("clear-subtitle").textContent =
+            stage.mode === "boss_battle" ? t.bossClearSub : t.clearSub;
+          document.getElementById("clear-score").textContent = state.score.toLocaleString();
+          document.getElementById("clear-mastered").textContent = `${state.masteredIds.length}`;
+          document.getElementById("modal-clear").classList.remove("hidden");
+        }, 420);
+      }
+    }
+
+    /* =========================================================================
+       10. TOOLS, HUD & MODALS
+       ========================================================================= */
+    function useHint() {
+      if (state.levelOver) return;
+      const stage = STAGES[state.stageIdx];
+      const isVn2Cn = state.direction === "vn2cn";
+
+      if (stage.mode === "novice_pair" || stage.mode === "blind_trap") {
+        for (let i = 0; i < state.grid.length; i++) {
+          const a = state.grid[i];
+          if (!a || a.kind !== "word") continue;
+          for (let j = i + 1; j < state.grid.length; j++) {
+            const b = state.grid[j];
+            if (b && b.kind === "word" && a.wordId === b.wordId && a.lang !== b.lang) {
+              state.hintIndices = [i, j];
+              if (ITEM_BY_ID[a.wordId]) {
+                speakText(isVn2Cn ? ITEM_BY_ID[a.wordId].cn : ITEM_BY_ID[a.wordId].vi, isVn2Cn ? "zh-CN" : "vi-VN", 0.85, true);
+              }
+              renderBoard();
+              return;
+            }
+          }
+        }
+      } else if (stage.mode === "sentence_3") {
+        const nextSen = state.roundEntries.find(e => !e.completed);
+        if (!nextSen) return;
+        const found = [];
+        for (let p = 0; p < 3; p++) {
+          const idx = state.grid.findIndex(cell => cell && cell.kind === "sen_part" && cell.senId === nextSen.senObj.id && cell.partIdx === p);
+          if (idx !== -1) found.push(idx);
+        }
+        state.hintIndices = found;
+        speakText(isVn2Cn ? nextSen.senObj.cnFull : nextSen.senObj.viFull, isVn2Cn ? "zh-CN" : "vi-VN", 0.88, true);
+        renderBoard();
+      } else if (stage.mode === "boss_battle") {
+        const found = [];
+        for (let p = 0; p < 3; p++) {
+          const idx = state.grid.findIndex(cell => cell && cell.kind === "boss_part" && cell.roundIdx === state.bossRoundIdx && cell.partIdx === p);
+          if (idx !== -1) found.push(idx);
+        }
+        state.hintIndices = found;
+        renderBoard();
+      }
+    }
+
+    function speakCurrentTargetAudio() {
+      speakText(state.lastSpokenText, state.lastSpokenLang, 0.85, true);
+    }
+
+    function useShuffle() {
+      if (state.levelOver || state.shuffleCharges <= 0) return;
+      state.shuffleCharges--;
+      state.selectedIdx = null;
+      state.hintIndices = [];
+      state.sentenceTray = [];
+      state.grid = shuffleArray(state.grid);
+      playSfx("tap");
+      renderSentenceTraySlots();
+      updateHUD();
+      renderBoard();
+    }
+
+    function useBlast() {
+      if (state.levelOver || state.blastCharges <= 0) return;
+      const stage = STAGES[state.stageIdx];
+      if (stage.mode === "boss_battle") {
+        const found = [];
+        for (let p = 0; p < 3; p++) {
+          const idx = state.grid.findIndex(cell => cell && cell.kind === "boss_part" && cell.roundIdx === state.bossRoundIdx && cell.partIdx === p);
+          if (idx !== -1) found.push(idx);
+        }
+        if (found.length === 3) {
+          state.blastCharges--;
+          state.sentenceTray = found.map(i => ({ gridIdx: i, tile: state.grid[i] }));
+          evaluateThreeWordSentence();
+        }
+        return;
+      }
+
+      if (stage.mode === "sentence_3") {
+        const nextSen = state.roundEntries.find(e => !e.completed);
+        if (!nextSen) return;
+        const found = [];
+        for (let p = 0; p < 3; p++) {
+          const idx = state.grid.findIndex(cell => cell && cell.kind === "sen_part" && cell.senId === nextSen.senObj.id && cell.partIdx === p);
+          if (idx !== -1) found.push(idx);
+        }
+        if (found.length === 3) {
+          state.blastCharges--;
+          state.sentenceTray = found.map(i => ({ gridIdx: i, tile: state.grid[i] }));
+          evaluateThreeWordSentence();
+        }
+        return;
+      }
+
+      for (let i = 0; i < state.grid.length; i++) {
+        const a = state.grid[i];
+        if (!a || a.kind !== "word") continue;
+        for (let j = i + 1; j < state.grid.length; j++) {
+          const b = state.grid[j];
+          if (b && b.kind === "word" && a.wordId === b.wordId && a.lang !== b.lang) {
+            state.blastCharges--;
+            resolveWordPairMatch(i, j, a.wordId);
+            return;
+          }
+        }
+      }
+    }
+
+    function toggleAidMode() {
+      state.aidEnabled = !state.aidEnabled;
+      playSfx("tap");
+      updateAidButtonUI();
+      refreshTargetPills();
+      renderBoard();
+    }
+
+    function updateAidButtonUI() {
+      const btn = document.getElementById("btn-aid");
+      const lbl = document.getElementById("aid-label");
+      const t = I18N[state.direction];
+      if (!btn || !lbl) return;
+      if (state.aidEnabled) {
+        btn.classList.remove("bg-[#FDF5E6]");
+        btn.classList.add("bg-[#FEF08A]");
+        lbl.textContent = t.aidOn;
+      } else {
+        btn.classList.remove("bg-[#FEF08A]");
+        btn.classList.add("bg-[#FDF5E6]");
+        lbl.textContent = t.aidOff;
+      }
+    }
+
+    function toggleMute() {
+      state.muted = !state.muted;
+      if (state.muted) stopCurrentSpeech();
+      document.getElementById("btn-mute").textContent = state.muted ? "🔇" : "🔊";
+    }
+
+    function updateHUD() {
+      const stage = STAGES[state.stageIdx];
+      const t = I18N[state.direction];
+      const isVn2Cn = state.direction === "vn2cn";
+      const numStr = String(state.stageIdx + 1).padStart(2, "0");
+
+      document.getElementById("hud-level-badge").textContent = `${t.levelPrefix} ${numStr}`;
+      document.getElementById("hud-stage-title").textContent = isVn2Cn
+        ? `${stage.vnName} · ${stage.vnTier}`
+        : `${stage.cnName} · ${stage.cnTier}`;
+      document.getElementById("hud-score").textContent = state.score.toLocaleString();
+      document.getElementById("hud-moves").textContent = state.movesLeft;
+      document.getElementById("hud-hearts").textContent = state.hearts;
+
+      const total = state.grid.length || 16;
+      const cleared = state.grid.filter(cell => cell === null).length;
+      const pct = Math.max(12, Math.round((cleared / total) * 100));
+      document.getElementById("hud-star-fill").style.width = `${pct}%`;
+      document.getElementById("star-icon-1").classList.toggle("opacity-40", pct < 25);
+      document.getElementById("star-icon-2").classList.toggle("opacity-40", pct < 60);
+      document.getElementById("star-icon-3").classList.toggle("opacity-40", pct < 92);
+
+      document.getElementById("hud-combo").textContent = `×${state.combo}`;
+      document.getElementById("hud-combo-bar").style.width = `${Math.min(100, state.combo * 20)}%`;
+      document.getElementById("badge-shuffle").textContent = state.shuffleCharges;
+      document.getElementById("badge-blast").textContent = state.blastCharges;
+      updateNotebookBadge();
+    }
+
+    function updateNotebookBadge() {
+      const count = Object.keys(state.mistakeCounts).filter(id => ITEM_BY_ID[id]).length;
+      const badge = document.getElementById("notebook-badge");
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function openQuickPreviewModal() {
+      const stage = STAGES[state.stageIdx];
+      const isVn2Cn = state.direction === "vn2cn";
+      const listEl = document.getElementById("preview-word-list");
+
+      if (stage.mode === "novice_pair" || stage.mode === "blind_trap") {
+        document.getElementById("preview-modal-title").textContent = isVn2Cn ? "👂 Từ mới màn này (Bấm nghe)" : "👂 本关新词速览（点击试听）";
+        document.getElementById("preview-modal-sub").textContent = isVn2Cn ? "Nghe kỹ phát âm & âm Hán-Việt trước khi ghép đôi" : "先听读音与汉越同源规律再消除，记忆翻倍";
+        listEl.innerHTML = state.roundEntries.map((entry, idx) => {
+          const w = entry.wordObj;
+          const targetTxt = isVn2Cn ? `${w.cn} (${w.pinyin})` : w.vi;
+          const nativeTxt = isVn2Cn ? w.vi : w.cn;
+          const noteTxt = isVn2Cn ? w.vnNote : w.cnNote;
+          const speakTxt = isVn2Cn ? w.cn : w.vi;
+          const speakLang = isVn2Cn ? "zh-CN" : "vi-VN";
+          const cogTag = w.cognate ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-[#CCFBF1] text-[#0F766E] text-[9px] font-black">${isVn2Cn ? "Hán-Việt" : "同源词"}</span>` : "";
+          return `
+            <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-[#FFFBF2] border border-[#D7BC94]">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="pal-${idx % 10} px-2.5 py-1.5 rounded-lg text-white font-black text-[12px] shrink-0">${nativeTxt}</span>
+                <div class="min-w-0">
+                  <div class="text-[13px] font-black text-[#4A2506] truncate">${targetTxt}${cogTag}</div>
+                  <div class="text-[10px] font-bold text-[#7C4A1E] truncate">${noteTxt}</div>
+                </div>
+              </div>
+              <button onclick="speakText('${speakTxt.replace(/'/g, "\\'")}', '${speakLang}', 0.85, true)" class="w-9 h-9 rounded-full bg-[#FEF08A] border-2 border-[#8A5828] flex items-center justify-center text-[15px] shrink-0 active:scale-90 transition">🔊</button>
+            </div>
+          `;
+        }).join("");
+      } else if (stage.mode === "sentence_3") {
+        document.getElementById("preview-modal-title").textContent = isVn2Cn ? "🧩 Mẫu câu & Trật tự từ" : "🧩 本关三消句型语序卡";
+        document.getElementById("preview-modal-sub").textContent = isVn2Cn ? "Chạm 3 mảnh từ theo đúng thứ tự tiếng Trung" : "按从左到右 3 个词块顺序点击连成整句";
+        listEl.innerHTML = state.roundEntries.map((entry, idx) => {
+          const s = entry.senObj;
+          const parts = isVn2Cn ? s.cnParts : s.viParts;
+          const speakTxt = isVn2Cn ? s.cnFull : s.viFull;
+          const speakLang = isVn2Cn ? "zh-CN" : "vi-VN";
+          return `
+            <div class="p-2.5 rounded-xl bg-[#FFFBF2] border border-[#D7BC94] flex flex-col gap-1">
+              <div class="flex items-center justify-between">
+                <span class="text-[12.5px] font-black text-[#4A2506]">${s.cnFull} ↔ <span class="text-[#059669]">${s.viFull}</span></span>
+                <button onclick="speakText('${speakTxt.replace(/'/g, "\\'")}', '${speakLang}', 0.88, true)" class="w-7 h-7 rounded-full bg-[#FEF08A] border border-[#8A5828] text-[13px]">🔊</button>
+              </div>
+              <div class="flex items-center gap-1">
+                ${parts.map((p, i) => `<span class="pal-${(idx + i) % 10} px-2 py-0.5 rounded text-white text-[10px] font-black">${i + 1}. ${p}</span>`).join("")}
+              </div>
+              <div class="text-[10px] font-bold text-[#7C4A1E]">💡 ${isVn2Cn ? s.vnNote : s.cnNote}</div>
+            </div>
+          `;
+        }).join("");
+      } else {
+        const rounds = isVn2Cn ? stage.vnRounds : stage.cnRounds;
+        const speakLang = isVn2Cn ? "zh-CN" : "vi-VN";
+        document.getElementById("preview-modal-title").textContent = isVn2Cn ? "💼 Bí kíp đối thoại BOSS" : "💼 BOSS 交涉速查话术";
+        document.getElementById("preview-modal-sub").textContent = isVn2Cn ? "Ghép đúng 3 mảnh câu trả lời theo thứ tự!" : "按顺序拼出 3 个回应词块击败对手！";
+        listEl.innerHTML = rounds.map((r, idx) => `
+          <div class="p-2.5 rounded-xl bg-[#FFFBF2] border border-[#D7BC94] flex flex-col gap-1">
+            <div class="text-[10.5px] font-black text-[#991B1B]">${idx + 1}. ${r.npcPrompt}</div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-1">
+                ${r.parts.map((p, i) => `<span class="pal-${i + 1} px-2 py-0.5 rounded text-white text-[10px] font-black">${p}</span>`).join("")}
+              </div>
+              <button onclick="speakText('${r.targetSpeak.replace(/'/g, "\\'")}', '${speakLang}', 0.88, true)" class="w-7 h-7 rounded-full bg-[#FEF08A] border border-[#8A5828] text-[13px]">🔊</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("modal-preview").classList.remove("hidden");
+    }
+
+    function openMapModal() {
+      const t = I18N[state.direction];
+      const isVn2Cn = state.direction === "vn2cn";
+      document.getElementById("map-modal-title").textContent = t.mapTitle;
+      document.getElementById("map-mastered-summary").textContent = isVn2Cn
+        ? `Đã thuộc: ${state.masteredIds.length} mục (Lộ trình 2.000 từ CEFR A1-B2)`
+        : `已累计掌握：${state.masteredIds.length} 项（对标 CEFR A1→B2 · 2,000词大纲）`;
+
+      const listEl = document.getElementById("map-stages-list");
+      let html = "";
+      let lastTier = 0;
+
+      STAGES.forEach((st, idx) => {
+        if (st.tier !== lastTier) {
+          lastTier = st.tier;
+          html += `
+            <div class="mt-1 px-2.5 py-1 rounded-xl bg-[#E8CFA6] border border-[#8A5828] text-[10.5px] font-black text-[#4A2506]">
+              ${t.tierHeaders[st.tier]}
+            </div>
+          `;
+        }
+        const isCurrent = idx === state.stageIdx;
+        const numStr = String(idx + 1).padStart(2, "0");
+        html += `
+          <button onclick="selectStageFromMap(${idx})" class="w-full p-2.5 rounded-xl border-2 ${isCurrent ? "bg-[#FEF9C3] border-[#D97706]" : "bg-[#FFFBF2] border-[#C69C6D]"} flex items-center justify-between text-left active:scale-98 transition">
+            <div>
+              <div class="text-[12.5px] font-black text-[#4A2506]">${numStr}. ${isVn2Cn ? st.vnName : st.cnName} <span class="text-[10px] font-bold text-[#7C4A1E]">(${isVn2Cn ? st.cnName : st.vnName})</span></div>
+              <div class="text-[10px] font-bold text-[#8A5828]">${isVn2Cn ? st.vnTier : st.cnTier}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg ${isCurrent ? "bg-[#F59E0B] text-white" : "bg-[#EAD3B1] text-[#4A2506]"} text-[10px] font-black shrink-0">
+              ${isCurrent ? (isVn2Cn ? "Đang chơi" : "当前") : (isVn2Cn ? "Vào màn" : "挑战")}
+            </span>
+          </button>
+        `;
+      });
+
+      listEl.innerHTML = html;
+      document.getElementById("modal-map").classList.remove("hidden");
+    }
+
+    function selectStageFromMap(idx) {
+      closeModal("modal-map");
+      startStage(idx, true);
+    }
+
+    function openToneGuideModal() {
+      const t = I18N[state.direction];
+      const isVn2Cn = state.direction === "vn2cn";
+      document.getElementById("guide-modal-title").textContent = t.guideTitle;
+      document.getElementById("guide-modal-sub").textContent = t.guideSub;
+
+      const listEl = document.getElementById("guide-content-list");
+      if (!isVn2Cn) {
+        const vnTones = [
+          { tone: "1. 平声 (Ngang)", ex: "ma (幽灵)", desc: "高平调，类似中文第一声" },
+          { tone: "2. 玄声 (Huyền)", ex: "mà (但是)", desc: "低降调，声音往下沉" },
+          { tone: "3. 锐声 (Sắc)", ex: "má (妈妈)", desc: "高升调，类似中文第二声" },
+          { tone: "4. 问声 (Hỏi)", ex: "mả (坟墓)", desc: "先降后升，带疑问拐弯" },
+          { tone: "5. 跌声 (Ngã)", ex: "mã (马/码)", desc: "高升带喉塞音，中间微断" },
+          { tone: "6. 重声 (Nặng)", ex: "mạ (秧苗)", desc: "低重短促，声门骤停" },
+          { tone: "🚀 汉越同源音变秘诀", ex: "báo giá (报价)", desc: "古见母 k/g→gi/k，声母韵母规律对应，商用词秒懂！" }
+        ];
+        listEl.innerHTML = vnTones.map(item => `
+          <div class="flex items-center justify-between p-2 rounded-xl bg-[#FFFBF2] border border-[#D7BC94]">
+            <div>
+              <div class="text-[12.5px] font-black text-[#4A2506]">${item.tone} · <span class="text-[#059669]">${item.ex}</span></div>
+              <div class="text-[10px] font-bold text-[#7C4A1E]">${item.desc}</div>
+            </div>
+            <button onclick="speakText('${item.ex.split(" (")[0]}', 'vi-VN', 0.82, true)" class="w-8 h-8 rounded-full bg-[#FEF08A] border border-[#8A5828] flex items-center justify-center text-[14px] shrink-0">🔊</button>
+          </div>
+        `).join("");
+      } else {
+        const cnTones = [
+          { tone: "Thanh 1 (阴平 ˉ)", ex: "妈 (mā = Mẹ)", desc: "Cao và đều (giống thanh ngang tiếng Việt nhưng cao hơn)" },
+          { tone: "Thanh 2 (阳平 ˊ)", ex: "麻 (má = Vừng)", desc: "Đọc vút từ thấp lên cao (giống thanh sắc)" },
+          { tone: "Thanh 3 (上声 ˇ)", ex: "马 (mǎ = Ngựa)", desc: "Xuống thấp rồi uốn lên (giống thanh hỏi)" },
+          { tone: "Thanh 4 (去声 ˋ)", ex: "骂 (mà = Mắng)", desc: "Rơi mạnh dứt khoát từ trên xuống dưới" },
+          { tone: "Mẹo đồng âm Hán-Việt", ex: "报价 (bào jià = Báo giá)", desc: "Hơn 60% từ thương mại B1/B2 đồng âm với từ Hán-Việt!" }
+        ];
+        listEl.innerHTML = cnTones.map(item => `
+          <div class="flex items-center justify-between p-2 rounded-xl bg-[#FFFBF2] border border-[#D7BC94]">
+            <div>
+              <div class="text-[12.5px] font-black text-[#4A2506]">${item.tone} · <span class="text-[#DC2626]">${item.ex}</span></div>
+              <div class="text-[10px] font-bold text-[#7C4A1E]">${item.desc}</div>
+            </div>
+            <button onclick="speakText('${item.ex.split(" (")[0]}', 'zh-CN', 0.82, true)" class="w-8 h-8 rounded-full bg-[#FEF08A] border border-[#8A5828] flex items-center justify-center text-[14px] shrink-0">🔊</button>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("modal-guide").classList.remove("hidden");
+    }
+
+    function openNotebookModal() {
+      const t = I18N[state.direction];
+      const isVn2Cn = state.direction === "vn2cn";
+      document.getElementById("notebook-modal-title").textContent = t.notesTitle;
+      document.getElementById("notebook-modal-sub").textContent = t.notesSub;
+      document.getElementById("btn-train-mistakes").textContent = t.notesTrainBtn;
+
+      const ids = Object.keys(state.mistakeCounts).filter(id => ITEM_BY_ID[id]);
+      const listEl = document.getElementById("notebook-list");
+      const trainBtn = document.getElementById("btn-train-mistakes");
+
+      if (ids.length === 0) {
+        listEl.innerHTML = `<div class="py-8 text-center text-[12px] font-bold text-[#7C4A1E]">${t.notesEmpty}</div>`;
+        trainBtn.classList.add("opacity-50", "pointer-events-none");
+      } else {
+        trainBtn.classList.remove("opacity-50", "pointer-events-none");
+        listEl.innerHTML = ids.map(id => {
+          const w = ITEM_BY_ID[id];
+          const speakTxt = isVn2Cn ? w.cn : w.vi;
+          const speakLang = isVn2Cn ? "zh-CN" : "vi-VN";
+          return `
+            <div class="flex items-center justify-between p-2 rounded-xl bg-[#FFFBF2] border border-[#D7BC94]">
+              <div>
+                <div class="text-[13px] font-black text-[#4A2506]">${w.cn} ${w.pinyin ? `(${w.pinyin})` : ""} ↔ <span class="text-[#DC2626]">${w.vi}</span></div>
+                <div class="text-[10px] font-bold text-[#7C4A1E]">${isVn2Cn ? w.stageVn : w.stageCn} · ×${state.mistakeCounts[id]}</div>
+              </div>
+              <button onclick="speakText('${speakTxt.replace(/'/g, "\\'")}', '${speakLang}', 0.85, true)" class="w-8 h-8 rounded-full bg-[#FEF08A] border border-[#8A5828] flex items-center justify-center text-[14px]">🔊</button>
+            </div>
+          `;
+        }).join("");
+      }
+      document.getElementById("modal-notebook").classList.remove("hidden");
+    }
+
+    function startMistakeTraining() {
+      closeModal("modal-notebook");
+      startStage(3, true);
+    }
+
+    function replayCurrentStage() {
+      closeModal("modal-clear");
+      startStage(state.stageIdx, false);
+    }
+
+    function goNextStage() {
+      closeModal("modal-clear");
+      const nextIdx = (state.stageIdx + 1) % STAGES.length;
+      startStage(nextIdx, true);
+    }
+
+    /* =========================================================================
+       11. BOOTSTRAP
+       ========================================================================= */
+    function initGame() {
+      loadSave();
+      resizeFxCanvas();
+      startStage(state.stageIdx, false);
+      requestAnimationFrame(renderFxLoop);
+    }
+
+    window.addEventListener("resize", resizeFxCanvas);
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initGame);
+    } else {
+      initGame();
+    }
+  </script>
+</body>
+</html>
