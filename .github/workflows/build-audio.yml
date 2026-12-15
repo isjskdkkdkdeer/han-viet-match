@@ -1,0 +1,58 @@
+name: build-audio
+
+# 只推纯文本代码，353 个 MP3 由 GitHub 云端用 edge-tts 原版音色
+# （vi-VN-HoaiMyNeural + zh-CN-XiaoxiaoNeural）生成后自动提交回仓库。
+# 以后往 index.html 加词，推上去就会自动补齐新音频。
+
+on:
+  push:
+    paths:
+      - index.html
+      - generate_audio.py
+      - .github/workflows/build-audio.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-audio
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装 edge-tts
+        run: pip install edge-tts
+
+      # 脚本跳过已存在的 MP3（断点续传）；部分失败时退出码为 1，
+      # 这里先不中断，把已生成的提交回去，重跑即可接着补齐。
+      - name: 生成音频
+        id: gen
+        continue-on-error: true
+        run: python generate_audio.py
+
+      - name: 提交音频回仓库
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add audio audio_manifest.json
+          if git diff --cached --quiet; then
+            echo "音频没有变化，不提交。"
+          else
+            git commit -m "生成 HoaiMy + Xiaoxiao 原版音频"
+            git push
+          fi
+
+      - name: 部分失败时标红提醒
+        if: steps.gen.outcome == 'failure'
+        run: |
+          echo "::error::部分音频生成失败（多半是微软接口限流）。已生成的已提交回仓库，在 Actions 页重跑本工作流即可断点续传补齐。"
+          exit 1
