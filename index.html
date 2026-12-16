@@ -187,13 +187,6 @@
       animation: tileDropIn 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.15);
     }
 
-    @keyframes specialSpinPulse {
-      0%, 100% { transform: scale(1) rotate(-1deg); box-shadow: 0 0 0 2.5px #FEF08A, 0 0 14px #F59E0B; }
-      50% { transform: scale(1.05) rotate(1.5deg); box-shadow: 0 0 0 3px #FFFFFF, 0 0 22px #38BDF8; }
-    }
-    .special-tile-anim {
-      animation: specialSpinPulse 1.1s infinite ease-in-out;
-    }
 
     @keyframes blindWave {
       0%, 100% { transform: scale(1); }
@@ -239,9 +232,7 @@
     .pal-8 { background: linear-gradient(180deg, #FF85C0 0%, #D63384 100%); box-shadow: 0 4px 0 #8A1952; }
     .pal-9 { background: linear-gradient(180deg, #818CF8 0%, #4F46E5 100%); box-shadow: 0 4px 0 #312A99; }
 
-    /* Special Combo & Trap Palettes */
-    .pal-lightning { background: linear-gradient(180deg, #38BDF8 0%, #0284C7 55%, #FACC15 100%); box-shadow: 0 4px 0 #0369A1; }
-    .pal-bomb { background: linear-gradient(180deg, #F97316 0%, #DC2626 70%, #7F1D1D 100%); box-shadow: 0 4px 0 #7F1D1D; }
+    /* Tone Trap Palette */
     .pal-trap { background: linear-gradient(180deg, #A855F7 0%, #6D28D9 100%); box-shadow: 0 4px 0 #4C1D95; }
 
     .wood-tray {
@@ -460,9 +451,9 @@
           <span id="tool-hint-lbl" class="text-[8.5px] font-black text-[#4A2506] mt-0.5 whitespace-nowrap">提示 / Hint</span>
         </button>
 
-        <button onclick="speakCurrentTargetAudio()" class="power-btn py-1 flex flex-col items-center justify-center relative">
-          <span class="text-[15px] leading-none">🔊</span>
-          <span id="tool-listen-lbl" class="text-[8.5px] font-black text-[#4A2506] mt-0.5 whitespace-nowrap">朗读 / Listen</span>
+        <button onclick="speakSlowTargetAudio()" class="power-btn py-1 flex flex-col items-center justify-center relative">
+          <span class="text-[15px] leading-none">🐢</span>
+          <span id="tool-slow-lbl" class="text-[8.5px] font-black text-[#4A2506] mt-0.5 whitespace-nowrap">慢读 / Slow 0.7x</span>
         </button>
 
         <button onclick="useShuffle()" class="power-btn py-1 flex flex-col items-center justify-center relative">
@@ -471,10 +462,9 @@
           <span id="tool-shuffle-lbl" class="text-[8.5px] font-black text-[#4A2506] mt-0.5 whitespace-nowrap">洗牌 / Shuffle</span>
         </button>
 
-        <button onclick="useBlast()" class="power-btn py-1 flex flex-col items-center justify-center relative">
-          <span id="badge-blast" class="absolute -top-1.5 -right-1 px-1.5 rounded-full bg-[#EF4444] border border-white text-[8px] font-black text-white leading-tight">2</span>
-          <span class="text-[15px] leading-none">🚀</span>
-          <span id="tool-blast-lbl" class="text-[8.5px] font-black text-[#4A2506] mt-0.5 whitespace-nowrap">炸弹 / Blast</span>
+        <button onclick="toggleAidMode()" id="tool-decode-btn" class="power-btn py-1 flex flex-col items-center justify-center relative">
+          <span class="text-[15px] leading-none">🧩</span>
+          <span id="tool-decode-lbl" class="text-[8.5px] font-black text-[#4A2506] mt-0.5 whitespace-nowrap">透视 / Decode</span>
         </button>
       </div>
     </section>
@@ -485,7 +475,7 @@
         <span class="text-[16px] shrink-0">🧰</span>
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between text-[8.5px] font-black text-[#4A2506]">
-            <span id="combo-hint-text" class="truncate">连击×3 刷出闪电/炸弹</span>
+            <span id="combo-hint-text" class="truncate">连击×3 高亮一组生词慢读提示</span>
             <span id="hud-combo" class="px-1 rounded bg-[#FEF08A] border border-[#8A5828] text-[#B45309] shrink-0 ml-0.5">×1</span>
           </div>
           <div class="mt-0.5 h-1.5 bg-[#D4B48C] rounded-full border border-[#8A5828] overflow-hidden">
@@ -630,10 +620,10 @@
         traySlotPrefix: "词槽",
         trayUndo: "退格",
         toolHint: "提示 / Hint",
-        toolListen: "朗读 / Listen",
+        toolSlow: "慢读 / Slow 0.7x",
         toolShuffle: "洗牌 / Shuffle",
-        toolBlast: "炸弹 / Blast",
-        comboHint: "连击×3 刷出闪电/炸弹",
+        toolDecode: "透视 / Decode",
+        comboHint: "连击×3 高亮一组生词慢读提示",
         footerMap: "选关",
         footerGuide: "小抄",
         footerNotes: "错题本",
@@ -647,8 +637,7 @@
         bossHit: "交涉成功！暴击 BOSS",
         bossMiss: "对方没听懂！-4秒",
         bossMissSub: "请按提示顺次点选 3 个回应词块",
-        lightningTitle: "⚡ 声调闪电清行！",
-        bombTitle: "🧨 汉越炸弹爆破！",
+        comboRewardTitle: "连击奖励 · 记忆提示",
         tierHeaders: {
           1: "🌱 第一阶：新手村 · A1入门（100词目标 · 4×4色标开）",
           2: "🎧 第二阶：初级村庄 · A1基础（500词目标 · 5×5盲听+声调陷阱）",
@@ -692,10 +681,10 @@
         traySlotPrefix: "Ô",
         trayUndo: "Xóa lại",
         toolHint: "Gợi ý / Hint",
-        toolListen: "Nghe / Listen",
+        toolSlow: "Nghe chậm / Slow 0.7x",
         toolShuffle: "Đảo / Shuffle",
-        toolBlast: "Nổ / Blast",
-        comboHint: "Combo ×3 tạo Sấm Sét / Bom",
+        toolDecode: "Giải mã / Decode",
+        comboHint: "Combo ×3 tô sáng 1 cặp từ + nghe chậm",
         footerMap: "Chọn màn",
         footerGuide: "Mẹo học",
         footerNotes: "Sổ lỗi",
@@ -709,8 +698,7 @@
         bossHit: "Đối đáp chuẩn! Đánh trúng BOSS",
         bossMiss: "Đối phương chưa hiểu! -4s",
         bossMissSub: "Chọn đúng 3 mảnh từ tiếng Trung theo thứ tự",
-        lightningTitle: "⚡ Sấm Sét Xóa Hàng!",
-        bombTitle: "🧨 Bom Hán-Việt Nổ 3×3!",
+        comboRewardTitle: "Thưởng Combo · Gợi ý ghi nhớ",
         tierHeaders: {
           1: "🌱 Cấp 1: Làng Tân Thủ · A1 (Mục tiêu 100 từ · 4×4 có Pinyin)",
           2: "🎧 Cấp 2: Làng Sơ Cấp · A1+ (Mục tiêu 500 từ · 5×5 Nghe mù)",
@@ -1325,7 +1313,6 @@
       aidEnabled: true,
       muted: false,
       shuffleCharges: 3,
-      blastCharges: 2,
       grid: [],
       selectedIdx: null,
       hintIndices: [],
@@ -1398,14 +1385,6 @@
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
           osc.connect(gain); gain.connect(audioCtx.destination);
           osc.start(now); osc.stop(now + 0.31);
-        } else if (type === "blast") {
-          osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(320, now);
-          osc.frequency.exponentialRampToValueAtTime(75, now + 0.34);
-          gain.gain.setValueAtTime(0.16, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-          osc.connect(gain); gain.connect(audioCtx.destination);
-          osc.start(now); osc.stop(now + 0.36);
         } else if (type === "victory") {
           const notes = [523.25, 659.25, 783.99, 1046.5];
           notes.forEach((freq, idx) => {
@@ -2065,9 +2044,9 @@
       document.getElementById("mission-mode-badge").textContent = t.missionTab;
       document.getElementById("btn-tray-undo").textContent = t.trayUndo;
       document.getElementById("tool-hint-lbl").textContent = t.toolHint;
-      document.getElementById("tool-listen-lbl").textContent = t.toolListen;
+      document.getElementById("tool-slow-lbl").textContent = t.toolSlow;
       document.getElementById("tool-shuffle-lbl").textContent = t.toolShuffle;
-      document.getElementById("tool-blast-lbl").textContent = t.toolBlast;
+      document.getElementById("tool-decode-lbl").textContent = t.toolDecode;
       document.getElementById("combo-hint-text").textContent = t.comboHint;
       document.getElementById("footer-map-lbl").textContent = t.footerMap;
       document.getElementById("footer-guide-lbl").textContent = t.footerGuide;
@@ -2509,23 +2488,6 @@
         const dropClass = tile.dropAnim ? "tile-drop" : "";
         tile.dropAnim = false;
 
-        // Combo Special Tiles (⚡ Lightning / 🧨 Bomb)
-        if (tile.kind === "special") {
-          const pal = tile.specialType === "lightning" ? "pal-lightning" : "pal-bomb";
-          const icon = tile.specialType === "lightning" ? "⚡" : "🧨";
-          const label = tile.specialType === "lightning"
-            ? (isVn2Cn ? "Sấm Sét" : "声调闪电")
-            : (isVn2Cn ? "Bom Nổ" : "汉越炸弹");
-          return `
-            <div id="slot-${idx}" class="board-slot">
-              <button onclick="handleTileClick(${idx})" class="candy-tile ${pal} special-tile-anim ${dropClass} ${isShake ? "tile-shake" : ""}">
-                <span class="text-[17px] leading-none">${icon}</span>
-                <span class="tile-word-text text-[9px] mt-0.5">${label}</span>
-              </button>
-            </div>
-          `;
-        }
-
         // Blind Audio Tile
         if (tile.isBlind) {
           return `
@@ -2615,13 +2577,7 @@
       const isVn2Cn = state.direction === "vn2cn";
       state.hintIndices = [];
 
-      // 1. Combo Special Tile (⚡ Lightning / 🧨 Bomb)
-      if (tile.kind === "special") {
-        triggerSpecialTileExplosion(idx, tile);
-        return;
-      }
-
-      // 2. Tone Trap Tile
+      // 1. Tone Trap Tile
       if (tile.kind === "trap") {
         playSfx("wrong");
         speakText(tile.speakText, tile.speakLang, 0.85, true);
@@ -2636,7 +2592,7 @@
 
       const stage = STAGES[state.stageIdx];
 
-      // 3. Pair Matching (Levels 1-11 & 13-15)
+      // 2. Pair Matching (Levels 1-11 & 13-15)
       if (stage.mode === "novice_pair" || stage.mode === "blind_trap") {
         playSfx("tap");
         const speakLang = tile.lang === "vi" ? "vi-VN" : "zh-CN";
@@ -2677,7 +2633,7 @@
         return;
       }
 
-      // 4. Three-Word Sentence Assembly & Boss Battles (Levels 12, 16, 17, 18)
+      // 3. Three-Word Sentence Assembly & Boss Battles (Levels 12, 16, 17, 18)
       if (stage.mode === "sentence_3" || stage.mode === "boss_battle") {
         playSfx("tap");
         const speakLang = isVn2Cn ? "zh-CN" : "vi-VN";
@@ -2738,7 +2694,7 @@
       }
 
       applyBoardGravity(stage.cols, stage.rows);
-      maybeSpawnComboSpecialTile();
+      maybeComboMemoryHint();
       persistSave();
       refreshTargetPills();
       updateHUD();
@@ -2781,7 +2737,7 @@
               speakText(targetSentence, targetLang, 0.92);
             }
             applyBoardGravity(stage.cols, stage.rows);
-            maybeSpawnComboSpecialTile();
+            maybeComboMemoryHint();
             persistSave();
             refreshTargetPills();
             updateHUD();
@@ -2848,97 +2804,58 @@
     }
 
     /* =========================================================================
-       9. COMBO ×3 SPECIAL TILES (⚡ LIGHTNING & 🧨 BOMB)
+       9. COMBO ×3 记忆提示（只高亮 + 慢读，不消除任何生词）
        ========================================================================= */
-    function maybeSpawnComboSpecialTile() {
-      if (state.combo < 3) return;
-      const emptyIndices = [];
-      state.grid.forEach((cell, idx) => {
-        if (cell === null) emptyIndices.push(idx);
-      });
-      if (emptyIndices.length === 0) return;
-
-      const targetIdx = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
-      const specialType = Math.random() < 0.5 ? "lightning" : "bomb";
-      state.grid[targetIdx] = {
-        kind: "special",
-        specialType,
-        dropAnim: true
-      };
-    }
-
-    function triggerSpecialTileExplosion(centerIdx, tile) {
-      playSfx("blast");
+    function maybeComboMemoryHint() {
+      if (state.combo < 3 || state.levelOver) return;
       const stage = STAGES[state.stageIdx];
       const t = I18N[state.direction];
       const isVn2Cn = state.direction === "vn2cn";
-      const cols = stage.cols;
-      const rows = stage.rows;
-      const r0 = Math.floor(centerIdx / cols);
-      const c0 = centerIdx % cols;
+      let indices = [];
+      let speak = "";
+      let speakLang = isVn2Cn ? "zh-CN" : "vi-VN";
+      let subText = "";
 
-      const affected = [centerIdx];
-      if (tile.specialType === "lightning") {
-        for (let c = 0; c < cols; c++) {
-          const idx = r0 * cols + c;
-          if (!affected.includes(idx) && state.grid[idx]) affected.push(idx);
+      if (stage.mode === "sentence_3") {
+        const nextSen = state.roundEntries.find(e => !e.completed);
+        if (!nextSen) return;
+        for (let p = 0; p < 3; p++) {
+          const idx = state.grid.findIndex(cell => cell && cell.kind === "sen_part" && cell.senId === nextSen.senObj.id && cell.partIdx === p);
+          if (idx !== -1) indices.push(idx);
         }
+        speak = isVn2Cn ? nextSen.senObj.cnFull : nextSen.senObj.viFull;
+        subText = `${nextSen.senObj.cn} ↔ ${nextSen.senObj.vi}`;
       } else {
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            const nr = r0 + dr;
-            const nc = c0 + dc;
-            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
-              const idx = nr * cols + nc;
-              if (!affected.includes(idx) && state.grid[idx]) affected.push(idx);
+        // 找一组还没消除的生词配对
+        outer:
+        for (let i = 0; i < state.grid.length; i++) {
+          const a = state.grid[i];
+          if (!a || a.kind !== "word") continue;
+          for (let j = i + 1; j < state.grid.length; j++) {
+            const b = state.grid[j];
+            if (b && b.kind === "word" && a.wordId === b.wordId && a.lang !== b.lang) {
+              indices = [i, j];
+              const wordObj = ITEM_BY_ID[a.wordId];
+              if (wordObj) {
+                speak = isVn2Cn ? wordObj.cn : wordObj.vi;
+                subText = `${wordObj.cn} ↔ ${wordObj.vi}`;
+              }
+              break outer;
             }
           }
         }
       }
+      if (indices.length === 0) return;
 
-      let spokenSample = "";
-      affected.forEach(idx => {
-        const cell = state.grid[idx];
-        if (!cell) return;
-        if (cell.kind === "word" && cell.wordId) {
-          const partnerIdx = state.grid.findIndex((other, oIdx) => oIdx !== idx && other && other.kind === "word" && other.wordId === cell.wordId);
-          if (partnerIdx !== -1) state.grid[partnerIdx] = null;
-          const entry = state.roundEntries.find(e => e.wordObj && e.wordObj.id === cell.wordId);
-          if (entry) entry.matchedPairs = entry.totalPairs;
-          if (!state.masteredIds.includes(cell.wordId)) state.masteredIds.push(cell.wordId);
-          if (!spokenSample && ITEM_BY_ID[cell.wordId]) {
-            spokenSample = isVn2Cn ? ITEM_BY_ID[cell.wordId].cn : ITEM_BY_ID[cell.wordId].vi;
-          }
-        } else if (cell.kind === "sen_part" && cell.senId) {
-          state.grid.forEach((other, oIdx) => {
-            if (other && other.kind === "sen_part" && other.senId === cell.senId) state.grid[oIdx] = null;
-          });
-          const entry = state.roundEntries.find(e => e.senObj && e.senObj.id === cell.senId);
-          if (entry) entry.completed = true;
-          if (!spokenSample && ITEM_BY_ID[cell.senId]) {
-            spokenSample = isVn2Cn ? ITEM_BY_ID[cell.senId].cn : ITEM_BY_ID[cell.senId].vi;
-          }
-        } else if (cell.kind === "boss_part") {
-          return;
-        }
-        state.grid[idx] = null;
-      });
-
-      const bonus = 350;
-      state.score += bonus;
-      spawnBurstAtSlots(
-        affected,
-        tile.specialType === "lightning" ? t.lightningTitle : t.bombTitle,
-        `+${bonus}`
-      );
-      if (spokenSample) speakText(spokenSample, isVn2Cn ? "zh-CN" : "vi-VN", 0.92);
-
-      applyBoardGravity(cols, rows);
-      persistSave();
-      refreshTargetPills();
-      updateHUD();
-      renderBoard();
-      checkStageCompletion();
+      state.hintIndices = indices;
+      // 等配对成功的朗读播完，再 0.7x 慢读提示词；玩家已点别处则取消
+      setTimeout(() => {
+        if (state.levelOver) return;
+        if (state.hintIndices.length !== indices.length ||
+            !indices.every(idx => state.hintIndices.includes(idx))) return;
+        spawnBurstAtSlots(indices, t.comboRewardTitle, subText);
+        if (speak) speakText(speak, speakLang, 0.7, true);
+      }, 1500);
     }
 
     function recordMistake(wordId) {
@@ -3026,8 +2943,9 @@
       }
     }
 
-    function speakCurrentTargetAudio() {
-      speakText(state.lastSpokenText, state.lastSpokenLang, 0.85, true);
+    function speakSlowTargetAudio() {
+      // 慢读 0.7x：本地 MP3 变速不变调（preservesPitch），系统语音兜底同样放慢
+      speakText(state.lastSpokenText, state.lastSpokenLang, 0.7, true);
     }
 
     function useShuffle() {
@@ -3043,53 +2961,6 @@
       renderBoard();
     }
 
-    function useBlast() {
-      if (state.levelOver || state.blastCharges <= 0) return;
-      const stage = STAGES[state.stageIdx];
-      if (stage.mode === "boss_battle") {
-        const found = [];
-        for (let p = 0; p < 3; p++) {
-          const idx = state.grid.findIndex(cell => cell && cell.kind === "boss_part" && cell.roundIdx === state.bossRoundIdx && cell.partIdx === p);
-          if (idx !== -1) found.push(idx);
-        }
-        if (found.length === 3) {
-          state.blastCharges--;
-          state.sentenceTray = found.map(i => ({ gridIdx: i, tile: state.grid[i] }));
-          evaluateThreeWordSentence();
-        }
-        return;
-      }
-
-      if (stage.mode === "sentence_3") {
-        const nextSen = state.roundEntries.find(e => !e.completed);
-        if (!nextSen) return;
-        const found = [];
-        for (let p = 0; p < 3; p++) {
-          const idx = state.grid.findIndex(cell => cell && cell.kind === "sen_part" && cell.senId === nextSen.senObj.id && cell.partIdx === p);
-          if (idx !== -1) found.push(idx);
-        }
-        if (found.length === 3) {
-          state.blastCharges--;
-          state.sentenceTray = found.map(i => ({ gridIdx: i, tile: state.grid[i] }));
-          evaluateThreeWordSentence();
-        }
-        return;
-      }
-
-      for (let i = 0; i < state.grid.length; i++) {
-        const a = state.grid[i];
-        if (!a || a.kind !== "word") continue;
-        for (let j = i + 1; j < state.grid.length; j++) {
-          const b = state.grid[j];
-          if (b && b.kind === "word" && a.wordId === b.wordId && a.lang !== b.lang) {
-            state.blastCharges--;
-            resolveWordPairMatch(i, j, a.wordId);
-            return;
-          }
-        }
-      }
-    }
-
     function toggleAidMode() {
       state.aidEnabled = !state.aidEnabled;
       playSfx("tap");
@@ -3101,7 +2972,9 @@
     function updateAidButtonUI() {
       const btn = document.getElementById("btn-aid");
       const lbl = document.getElementById("aid-label");
+      const decodeBtn = document.getElementById("tool-decode-btn");
       const t = I18N[state.direction];
+      if (decodeBtn) decodeBtn.style.opacity = state.aidEnabled ? "1" : "0.55";
       if (!btn || !lbl) return;
       if (state.aidEnabled) {
         btn.classList.remove("bg-[#FDF5E6]");
@@ -3145,7 +3018,6 @@
       document.getElementById("hud-combo").textContent = `×${state.combo}`;
       document.getElementById("hud-combo-bar").style.width = `${Math.min(100, state.combo * 20)}%`;
       document.getElementById("badge-shuffle").textContent = state.shuffleCharges;
-      document.getElementById("badge-blast").textContent = state.blastCharges;
       updateNotebookBadge();
     }
 
