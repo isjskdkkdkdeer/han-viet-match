@@ -484,11 +484,6 @@
       box-shadow: 0 4px 0 #70338a, inset 0 2px 0 rgba(255,255,255,0.85);
     }
 
-    .tile.blind {
-      background: linear-gradient(180deg, #eef6ff 0%, #cfe3fc 100%);
-      border-color: #4f8cd4;
-      box-shadow: 0 4px 0 #3164a3, inset 0 2px 0 rgba(255,255,255,0.85);
-    }
 
     .tile-badge {
       position: absolute;
@@ -1130,11 +1125,11 @@
         ]
       },
 
-      // Stage 2: 初级村庄 (A1 基础 · 5×5 盲听 + 声调陷阱 + 自动温故)
+      // Stage 2: 初级村庄 (A1 基础 · 5×5 配对 + 声调陷阱 + 自动温故)
       {
-        id: 4, stage: 2, mode: 'blind', grid: 5, mascot: '✈️',
+        id: 4, stage: 2, mode: 'pair', grid: 5, mascot: '✈️',
         titleZh: '机场通关 · 登机', titleVi: 'Thủ tục sân bay',
-        subZh: '关闭色标！点蓝色词块盲听并避开紫框声调陷阱', subVi: 'Nghe mù và tránh bẫy thanh điệu',
+        subZh: '关闭色标！避开紫框声调陷阱', subVi: 'Tránh bẫy thanh điệu',
         words: [
           { zh: '护照', py: 'hù zhào', vi: 'hộ chiếu', note: 'hộ chiếu=护照(同源)', cognate: true },
           { zh: '签证', py: 'qiān zhèng', vi: 'thị thực', note: '过关核验文件' },
@@ -1147,7 +1142,7 @@
         ]
       },
       {
-        id: 5, stage: 2, mode: 'blind', grid: 5, mascot: '🚕',
+        id: 5, stage: 2, mode: 'pair', grid: 5, mascot: '🚕',
         titleZh: '打车交通 · 导航', titleVi: 'Đi taxi & Chỉ đường',
         subZh: '听清方向词并避开紫框陷阱', subVi: 'Luyện nghe hướng đi và giao thông',
         words: [
@@ -1162,7 +1157,7 @@
         ]
       },
       {
-        id: 6, stage: 2, mode: 'blind', grid: 5, mascot: '🏨',
+        id: 6, stage: 2, mode: 'pair', grid: 5, mascot: '🏨',
         titleZh: '酒店入住 · 住宿', titleVi: 'Nhận phòng khách sạn',
         subZh: '预订、退房与房间设施一次拿下', subVi: 'Từ vựng đặt và ở khách sạn',
         words: [
@@ -1177,9 +1172,9 @@
         ]
       },
       {
-        id: 7, stage: 2, mode: 'blind', grid: 5, mascot: '🛍️',
+        id: 7, stage: 2, mode: 'pair', grid: 5, mascot: '🛍️',
         titleZh: '购物砍价 · 支付', titleVi: 'Mua sắm & Mặc cả',
-        subZh: '逛夜市与超市实用短词盲听训练', subVi: 'Mua sắm và thanh toán thực tế',
+        subZh: '逛夜市与超市实用短词训练', subVi: 'Mua sắm và thanh toán thực tế',
         words: [
           { zh: '超市', py: 'chāo shì', vi: 'siêu thị', note: 'siêu thị=超市(同源)', cognate: true },
           { zh: '打折', py: 'dǎ zhé', vi: 'giảm giá', note: 'giảm=减，giá=价', cognate: true },
@@ -1192,7 +1187,7 @@
         ]
       },
       {
-        id: 8, stage: 2, mode: 'blind', grid: 5, mascot: '🍜',
+        id: 8, stage: 2, mode: 'pair', grid: 5, mascot: '🍜',
         titleZh: '饮食美食 · 寻味', titleVi: 'Ẩm thực đường phố',
         subZh: '河粉、法棍与冰奶咖啡点单高频词', subVi: 'Gọi món ăn và đồ uống quen thuộc',
         words: [
@@ -1209,7 +1204,7 @@
 
       // Stage 3: 进阶城镇 (A2 实用生活)
       {
-        id: 9, stage: 3, mode: 'blind', grid: 5, mascot: '🏠',
+        id: 9, stage: 3, mode: 'pair', grid: 5, mascot: '🏠',
         titleZh: '租房水电 · 居住', titleVi: 'Thuê nhà & Sinh hoạt',
         subZh: '在越南/中国长住必会的生活管理词', subVi: 'Từ vựng thuê nhà và tiện ích',
         words: [
@@ -1224,7 +1219,7 @@
         ]
       },
       {
-        id: 10, stage: 3, mode: 'blind', grid: 5, mascot: '🏥',
+        id: 10, stage: 3, mode: 'pair', grid: 5, mascot: '🏥',
         titleZh: '医院药店 · 健康', titleVi: 'Bệnh viện & Nhà thuốc',
         subZh: '身体不适时能精准表达症状', subVi: 'Khám bệnh và mua thuốc cơ bản',
         words: [
@@ -1239,7 +1234,7 @@
         ]
       },
       {
-        id: 11, stage: 3, mode: 'blind', grid: 5, mascot: '🏦',
+        id: 11, stage: 3, mode: 'pair', grid: 5, mascot: '🏦',
         titleZh: '银行快递 · 外卖', titleVi: 'Ngân hàng & Giao hàng',
         subZh: '转账换汇、收发快递与手机办卡', subVi: 'Tài chính cá nhân và giao nhận',
         words: [
@@ -1267,7 +1262,7 @@
 
       // Stage 4: 商业都会 (B1/B2 汉越同源商务外贸 + 双 BOSS 战)
       {
-        id: 13, stage: 4, mode: 'blind', grid: 5, mascot: '🤝',
+        id: 13, stage: 4, mode: 'pair', grid: 5, mascot: '🤝',
         titleZh: '商务洽谈 · 报价', titleVi: 'Đàm phán & Báo giá',
         subZh: '高比例汉越同源词，用字根联想秒记商务核心词', subVi: 'Từ Hán-Việt thương mại dễ nhớ',
         words: [
@@ -1282,7 +1277,7 @@
         ]
       },
       {
-        id: 14, stage: 4, mode: 'blind', grid: 5, mascot: '🚢',
+        id: 14, stage: 4, mode: 'pair', grid: 5, mascot: '🚢',
         titleZh: '物流报关 · 品质', titleVi: 'Vận chuyển & Hải quan',
         subZh: '外贸工厂验货与发货必备词汇', subVi: 'Thuật ngữ kho vận và kiểm hàng',
         words: [
@@ -1297,7 +1292,7 @@
         ]
       },
       {
-        id: 15, stage: 4, mode: 'blind', grid: 5, mascot: '📊',
+        id: 15, stage: 4, mode: 'pair', grid: 5, mascot: '📊',
         titleZh: '财务电商 · 预算', titleVi: 'Tài chính & Thương mại điện tử',
         subZh: '利润、市场与跨境直播高频词', subVi: 'Kinh tế, đầu tư và bán hàng online',
         words: [
@@ -1493,7 +1488,7 @@
       bossBar.classList.remove('show');
       sentPanel.classList.remove('show');
 
-      if (lvl.mode === 'pair' || lvl.mode === 'blind') {
+      if (lvl.mode === 'pair') {
         buildPairTiles(lvl);
         setToast(isZh2Vi() ? '点击一对中越词块配对消除 · 无炸弹真学会' : 'Chạm ghép 2 thẻ Trung-Việt · Không có bom');
       } else if (lvl.mode === 'sentence') {
@@ -1533,14 +1528,12 @@
 
       pool.forEach((w, i) => {
         const colorIdx = i % 8;
-        const isBlind = lvl.mode === 'blind' && !w.review;
         // 中文块
         tiles.push({
           id: `t${tid++}`, pairId: w.pairId, side: 'zh',
           text: w.zh, py: w.py, note: w.note,
           speakText: w.zh, speakLang: 'zh-CN',
           cognate: !!w.cognate, review: w.review,
-          blind: !isZh2Vi() && isBlind,
           colorIdx, cleared: false, trap: false
         });
         // 越语块
@@ -1549,7 +1542,6 @@
           text: w.vi, py: '', note: w.note,
           speakText: w.vi, speakLang: 'vi-VN',
           cognate: !!w.cognate, review: w.review,
-          blind: isZh2Vi() && isBlind,
           colorIdx, cleared: false, trap: false
         });
       });
@@ -1561,7 +1553,7 @@
             id: `t${tid++}`, pairId: null, side: 'trap',
             text: tr.main, py: tr.py || '', note: tr.note,
             speakText: tr.main, speakLang: isZh2Vi() ? 'vi-VN' : 'zh-CN',
-            cognate: false, review: false, blind: false,
+            cognate: false, review: false,
             colorIdx: 4, cleared: false, trap: true
           });
         });
@@ -1677,8 +1669,7 @@
         btn.dataset.id = t.id;
         if (t.cleared) btn.classList.add('cleared');
         if (t.trap) btn.classList.add('trap');
-        else if (t.blind && !state.decodeActive) btn.classList.add('blind');
-        else if (state.colorAid && (lvl.mode === 'pair' || lvl.mode === 'blind')) btn.classList.add(`cc-${t.colorIdx}`);
+        else if (state.colorAid && (lvl.mode === 'pair')) btn.classList.add(`cc-${t.colorIdx}`);
 
         if (state.selectedTileId === t.id) btn.classList.add('selected');
         if (state.hintTileIds.includes(t.id)) btn.classList.add('hint-glow');
@@ -1703,28 +1694,23 @@
 
         // 拼音拐杖（越南学中文或开启透视）
         const showPy = (t.py && ((!isZh2Vi() && state.pinyinOn) || state.decodeActive));
-        if (showPy && !(t.blind && !state.decodeActive)) {
+        if (showPy) {
           const pyEl = document.createElement('div');
           pyEl.className = 'tile-py';
           pyEl.textContent = t.py;
           btn.appendChild(pyEl);
         }
 
-        // 主文本（盲听未透视时留空，不显示图标和指引字，点按朗读）
+        // 主文本始终显示，点按朗读
         const mainEl = document.createElement('div');
         mainEl.className = 'tile-main';
-        if (t.blind && !state.decodeActive) {
-          mainEl.textContent = '';
-          btn.appendChild(mainEl);
-        } else {
-          mainEl.textContent = t.text;
-          btn.appendChild(mainEl);
-          if (state.decodeActive && t.note) {
-            const sub = document.createElement('div');
-            sub.className = 'tile-sub';
-            sub.textContent = t.note.slice(0, 12);
-            btn.appendChild(sub);
-          }
+        mainEl.textContent = t.text;
+        btn.appendChild(mainEl);
+        if (state.decodeActive && t.note) {
+          const sub = document.createElement('div');
+          sub.className = 'tile-sub';
+          sub.textContent = t.note.slice(0, 12);
+          btn.appendChild(sub);
         }
 
         btn.addEventListener('click', () => handleTileClick(t));
@@ -1746,7 +1732,7 @@
       playChime('combo');
       state.score += 30;
       const lvl = currentLevel();
-      if (lvl.mode === 'pair' || lvl.mode === 'blind') {
+      if (lvl.mode === 'pair') {
         const rem = state.tiles.filter(t => !t.cleared && !t.trap);
         if (rem.length >= 2) {
           const sample = rem[0];
@@ -1771,7 +1757,7 @@
       // 读出当前点击词块发音
       speakText(tile.speakText, tile.speakLang, lvl.stage === 1 ? 0.85 : 0.95);
 
-      if (lvl.mode === 'pair' || lvl.mode === 'blind') {
+      if (lvl.mode === 'pair') {
         handlePairClick(tile, lvl);
       } else if (lvl.mode === 'sentence') {
         handleSentenceClick(tile, lvl);
@@ -1936,7 +1922,7 @@
     // =========================================================================
     function useHint() {
       const lvl = currentLevel();
-      if (lvl.mode === 'pair' || lvl.mode === 'blind') {
+      if (lvl.mode === 'pair') {
         const rem = state.tiles.filter(t => !t.cleared && !t.trap);
         if (rem.length < 2) return;
         const first = rem[0];
@@ -1985,7 +1971,7 @@
       clearTimeout(state.decodeTimer);
       state.decodeActive = true;
       renderBoard();
-      setToast(isZh2Vi() ? '💡 已透视拼音/词根与盲听文字（6 秒）' : '💡 Đã hiện Pinyin/Hán-Việt trong 6 giây');
+      setToast(isZh2Vi() ? '💡 已透视拼音/词根（6 秒）' : '💡 Đã hiện Pinyin/Hán-Việt trong 6 giây');
       state.decodeTimer = setTimeout(() => {
         state.decodeActive = false;
         renderBoard();
