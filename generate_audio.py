@@ -158,6 +158,15 @@ def extract_texts(html: str) -> dict:
                 for part in re.findall(r"['\"]([^'\"]+)['\"]", arr):
                     add(lang, part)
 
+
+    # 紧凑词条数组：mk([['中文','拼音','越南语','说明',1], ...])
+    for zh, vi in re.findall(
+        r"\[\s*['\"]([\u4e00-\u9fff][^'\"]*)['\"]\s*,\s*['\"][^'\"]*['\"]\s*,\s*['\"]([^'\"]+)['\"]\s*,",
+        html,
+    ):
+        add("zh", zh)
+        add("vi", vi)
+
     return texts
 
 

@@ -6,11 +6,8 @@
   <title>汉越消消乐 · SINO-VIET MATCH</title>
   <style>
     :root {
-      --bg-sky: #bfe8f6;
-      --bg-warm: #f6e3be;
       --wood-dark: #6f4222;
       --wood-mid: #9e6535;
-      --wood-light: #d7a66a;
       --bamboo: #b78d4a;
       --bamboo-hi: #dfbe78;
       --paper: #fbf3e2;
@@ -19,9 +16,7 @@
       --accent-red: #c93d35;
       --accent-gold: #f1b62f;
       --accent-green: #2c9665;
-      --accent-blue: #2f7ec4;
       --trap-purple: #8e44ad;
-      --shadow: 0 4px 0 rgba(78, 41, 14, 0.25);
     }
 
     * {
@@ -49,10 +44,10 @@
       padding: max(8px, env(safe-area-inset-top)) 10px max(12px, env(safe-area-inset-bottom));
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
-    /* 顶部标题与双木牌状态栏 */
+    /* 顶部状态栏 */
     .top-bar {
       display: grid;
       grid-template-columns: 1fr auto 1fr;
@@ -106,13 +101,14 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 11px;
+      font-size: 10.5px;
       margin-top: 2px;
       white-space: nowrap;
+      gap: 3px;
     }
 
     .audio-pill {
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 700;
       padding: 1px 4px;
       border-radius: 99px;
@@ -185,11 +181,10 @@
       color: var(--wood-dark);
     }
 
-    /* 单行横向开关条，防止窄屏竖排叠字 */
+    /* 单行开关条 */
     .quick-toggles {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 5px;
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -227,49 +222,37 @@
       color: #165436;
     }
 
-    /* 任务卡片 */
+    /* 任务卡 + 分批切换条 */
     .mission-card {
       background: var(--paper);
       border: 2px solid var(--wood-mid);
       border-radius: 14px;
       padding: 7px 9px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
       box-shadow: 0 3px 0 rgba(90, 52, 24, 0.18);
     }
 
+    .mission-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .mascot {
-      width: 40px;
-      height: 40px;
-      flex: 0 0 40px;
-      border-radius: 12px;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 38px;
+      border-radius: 11px;
       background: linear-gradient(180deg, #f9e6b8 0%, #e7c27d 100%);
       border: 1.5px solid #b88446;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 23px;
+      font-size: 22px;
     }
 
-    .mission-body {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .mission-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--ink);
-      line-height: 1.25;
-    }
-
-    .mission-desc {
-      font-size: 10.5px;
-      color: var(--ink-soft);
-      line-height: 1.3;
-      margin-top: 2px;
-    }
+    .mission-body { flex: 1; min-width: 0; }
+    .mission-title { font-size: 12px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+    .mission-desc { font-size: 10px; color: var(--ink-soft); line-height: 1.3; margin-top: 2px; }
 
     .preview-btn {
       flex: 0 0 auto;
@@ -284,6 +267,52 @@
       cursor: pointer;
     }
 
+    .wave-bar {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed #dec69f;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .wave-bar::-webkit-scrollbar { display: none; }
+    .wave-bar.show { display: flex; }
+
+    .wave-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink-soft);
+      white-space: nowrap;
+      flex: 0 0 auto;
+    }
+
+    .wave-pill {
+      flex: 1 0 auto;
+      border: 1.5px solid #c49762;
+      background: #fff9ee;
+      color: var(--wood-dark);
+      border-radius: 99px;
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .wave-pill.done {
+      border-color: #2c9665;
+      background: #e5f7ed;
+      color: #165436;
+    }
+
+    .wave-pill.active {
+      border-color: #a86a12;
+      background: linear-gradient(180deg, #ffe391 0%, #f2b72f 100%);
+      color: #492805;
+    }
+
     /* BOSS 与成句槽 */
     .boss-bar, .sentence-panel {
       display: none;
@@ -293,10 +322,7 @@
       padding: 7px 9px;
       box-shadow: 0 2px 0 rgba(90, 52, 24, 0.16);
     }
-
-    .boss-bar.show, .sentence-panel.show {
-      display: block;
-    }
+    .boss-bar.show, .sentence-panel.show { display: block; }
 
     .boss-head {
       display: flex;
@@ -322,19 +348,8 @@
       transition: width 0.3s ease;
     }
 
-    .boss-prompt {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--wood-dark);
-      line-height: 1.3;
-      cursor: pointer;
-    }
-
-    .boss-prompt-sub {
-      font-size: 10.5px;
-      color: var(--ink-soft);
-      margin-top: 2px;
-    }
+    .boss-prompt { font-size: 12px; font-weight: 800; color: var(--wood-dark); line-height: 1.3; cursor: pointer; }
+    .boss-prompt-sub { font-size: 10.5px; color: var(--ink-soft); margin-top: 2px; }
 
     .slots-row {
       display: grid;
@@ -353,7 +368,7 @@
       justify-content: center;
       text-align: center;
       padding: 3px 4px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       color: #8b6844;
     }
@@ -372,13 +387,14 @@
       font-size: 11px;
       font-weight: 800;
       color: #5b310b;
-      padding: 2px 8px;
+      padding: 3px 8px;
       border-radius: 99px;
-      background: rgba(255, 245, 210, 0.78);
+      background: rgba(255, 245, 210, 0.82);
       border: 1px solid rgba(183, 141, 74, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
+      line-height: 1.25;
     }
 
     /* 竹框棋盘 */
@@ -392,7 +408,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 270px;
+      min-height: 276px;
     }
 
     .board-inner {
@@ -411,7 +427,7 @@
     .grid-4 { grid-template-columns: repeat(4, 1fr); }
     .grid-5 { grid-template-columns: repeat(5, 1fr); }
 
-    /* 立体糖果词块 */
+    /* 立体词块 */
     .tile {
       position: relative;
       min-height: 62px;
@@ -432,7 +448,7 @@
     }
 
     .grid-5 .tile {
-      min-height: 58px;
+      min-height: 60px;
       border-radius: 10px;
       padding: 3px 2px;
     }
@@ -484,6 +500,11 @@
       box-shadow: 0 4px 0 #70338a, inset 0 2px 0 rgba(255,255,255,0.85);
     }
 
+    .tile.blind {
+      background: linear-gradient(180deg, #eef6ff 0%, #cfe3fc 100%);
+      border-color: #4f8cd4;
+      box-shadow: 0 4px 0 #3164a3, inset 0 2px 0 rgba(255,255,255,0.85);
+    }
 
     .tile-badge {
       position: absolute;
@@ -502,7 +523,7 @@
     .badge-trap { background: var(--trap-purple); }
 
     .tile-py {
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 700;
       color: #8b5a2b;
       line-height: 1.05;
@@ -513,24 +534,25 @@
     .tile-main {
       font-size: 13px;
       font-weight: 900;
-      line-height: 1.15;
+      line-height: 1.12;
       word-break: break-word;
+      overflow-wrap: anywhere;
     }
-
-    .grid-5 .tile-main {
-      font-size: 11px;
-    }
+    .grid-5 .tile-main { font-size: 11px; }
+    .tile-main.long { font-size: 10.5px; }
+    .grid-5 .tile-main.long { font-size: 9.5px; }
+    .tile-main.xlong { font-size: 9px; }
 
     .tile-sub {
-      font-size: 8.5px;
+      font-size: 8px;
       font-weight: 700;
       color: #5d432c;
       margin-top: 2px;
-      line-height: 1.1;
+      line-height: 1.08;
       word-break: break-word;
     }
 
-    /* 颜色辅助边框（新手村默认开启） */
+    /* 色标辅助 */
     .cc-0 { border-color: #e05252; background: linear-gradient(180deg, #fff5f5, #fde0e0); box-shadow: 0 4px 0 #b53a3a; }
     .cc-1 { border-color: #2f7ec4; background: linear-gradient(180deg, #f2f8ff, #d7e9fc); box-shadow: 0 4px 0 #235c91; }
     .cc-2 { border-color: #2c9665; background: linear-gradient(180deg, #f0fbf5, #d2f1e1); box-shadow: 0 4px 0 #1f6c48; }
@@ -553,7 +575,6 @@
     }
 
     .tool-btn {
-      position: relative;
       border: 2px solid #8a562a;
       background: linear-gradient(180deg, #fff9ec 0%, #efd6a7 100%);
       border-radius: 11px;
@@ -568,7 +589,6 @@
       font-size: 10.5px;
       box-shadow: 0 2px 0 rgba(90, 52, 24, 0.25);
     }
-
     .tool-btn:active { transform: translateY(1px); }
     .tool-ico { font-size: 17px; line-height: 1; }
 
@@ -634,7 +654,6 @@
       padding: 16px;
       z-index: 100;
     }
-
     .modal-mask.show { display: flex; }
 
     .modal-card {
@@ -658,12 +677,7 @@
       padding-bottom: 7px;
     }
 
-    .modal-title {
-      font-size: 15px;
-      font-weight: 900;
-      color: var(--wood-dark);
-    }
-
+    .modal-title { font-size: 14.5px; font-weight: 900; color: var(--wood-dark); }
     .close-btn {
       border: 1.5px solid #b58450;
       background: #fff8ea;
@@ -674,18 +688,20 @@
       color: var(--wood-dark);
     }
 
-    .stage-label {
-      font-size: 11px;
-      font-weight: 900;
-      color: var(--accent-red);
-      margin: 10px 0 5px;
+    .progress-summary {
+      background: #e5f7ed;
+      border: 1.5px solid #2c9665;
+      color: #165436;
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 8px;
     }
 
-    .lvl-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-    }
+    .stage-label { font-size: 11px; font-weight: 900; color: var(--accent-red); margin: 10px 0 5px; }
+    .lvl-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
 
     .lvl-item {
       border: 1.5px solid #c79a63;
@@ -698,18 +714,17 @@
       font-weight: 800;
       color: var(--ink);
     }
+    .lvl-item.current { border-color: var(--accent-green); background: #e5f7ed; }
+    .lvl-item small { display: block; font-weight: 600; font-size: 9.5px; color: var(--ink-soft); margin-top: 2px; }
 
-    .lvl-item.current {
-      border-color: var(--accent-green);
-      background: #e5f7ed;
-    }
-
-    .lvl-item small {
-      display: block;
-      font-weight: 600;
-      font-size: 9.5px;
-      color: var(--ink-soft);
-      margin-top: 2px;
+    .batch-head {
+      font-size: 10.5px;
+      font-weight: 900;
+      color: var(--wood-dark);
+      background: #f3e0bb;
+      border-radius: 7px;
+      padding: 4px 8px;
+      margin: 8px 0 3px;
     }
 
     .vocab-row {
@@ -717,9 +732,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 7px 8px;
+      padding: 6px 6px;
       border-bottom: 1px solid #e7d4b3;
-      font-size: 12px;
+      font-size: 11.5px;
     }
 
     .vocab-row button {
@@ -773,7 +788,7 @@
           <span class="score-num" id="uiScore">0</span>
         </div>
         <div class="stat-line">
-          <span id="uiMoves">步: 30</span>
+          <span id="uiMoves">步: 28</span>
           <span id="uiHearts">❤️ 5</span>
         </div>
       </div>
@@ -782,26 +797,29 @@
     <!-- 单行横向开关条 -->
     <div class="quick-toggles">
       <button class="toggle-chip lang-btn" id="btnDir">🇨🇳→🇻🇳 学越语</button>
-      <button class="toggle-chip active" id="btnColor">🎨 色标</button>
-      <button class="toggle-chip active" id="btnPinyin">🔤 拼音</button>
-      <button class="toggle-chip active" id="btnSound">🔊 语音</button>
+      <button class="toggle-chip active" id="btnColor">🎨 色标开</button>
+      <button class="toggle-chip active" id="btnPinyin">🔤 拼音开</button>
+      <button class="toggle-chip active" id="btnSound">🔊 语音开</button>
     </div>
 
-    <!-- 任务卡 -->
+    <!-- 任务卡 + 批次切换条 -->
     <div class="mission-card">
-      <div class="mascot" id="uiMascot">🦉</div>
-      <div class="mission-body">
-        <div class="mission-title" id="uiMissionTitle">新手村 · 问候</div>
-        <div class="mission-desc" id="uiMissionDesc">点击一对中越词块配对消除，听到读音加深记忆</div>
+      <div class="mission-top">
+        <div class="mascot" id="uiMascot">🦉</div>
+        <div class="mission-body">
+          <div class="mission-title" id="uiMissionTitle">初见河内 · 问候</div>
+          <div class="mission-desc" id="uiMissionDesc">点击一对中越词块配对消除</div>
+        </div>
+        <button class="preview-btn" id="btnPreview">👂 词表</button>
       </div>
-      <button class="preview-btn" id="btnPreview">👂 词表</button>
+      <div class="wave-bar" id="waveBar"></div>
     </div>
 
     <!-- BOSS 对话区 -->
     <div class="boss-bar" id="bossBar">
       <div class="boss-head">
         <span id="uiBossName">🍜 西贡河粉摊老板</span>
-        <span id="uiBossTimer">⏱️ 55s</span>
+        <span id="uiBossTimer">⏱️ 65s</span>
       </div>
       <div class="hp-track"><div class="hp-fill" id="uiBossHp" style="width:100%"></div></div>
       <div class="boss-prompt" id="uiBossPrompt"></div>
@@ -826,7 +844,7 @@
       <div class="board-inner grid-4" id="board"></div>
     </div>
 
-    <!-- 底部 4 个纯学习辅助道具（无炸弹/无闪电） -->
+    <!-- 底部 4 个纯学习辅助道具（无炸弹 / 无闪电） -->
     <div class="tools-bar">
       <button class="tool-btn" id="btnHint">
         <span class="tool-ico">🔍</span>
@@ -874,21 +892,16 @@
   <script>
     // =========================================================================
     // 1. 音频映射表（AUDIO_MAP）
-    // - 线上部署（GitHub Pages / Cloudflare Pages）：页面会自动 fetch('./audio_manifest.json')
-    //   合并你仓库里真实的 353 条 MD5 MP3 映射，无需手动复制粘贴。
-    // - 如果你要双击本地文件（file://）离线打开，可直接把 audio_manifest.json 的 JSON 内容贴进下方大括号。
+    // - 线上部署会自动 fetch('./audio_manifest.json')，并结合 MD5 12 位文件名直连兜底
+    // - 双击本地 file:// 离线打开时，可把 audio_manifest.json 内容直接贴入下方
     // =========================================================================
-    const AUDIO_MAP = {
-      // 可留空（线上自动加载 audio_manifest.json），也可直接粘贴 manifest 内容覆盖
-    };
-
+    const AUDIO_MAP = {};
     const AUDIO_BASE_DIR = 'audio';
     let manifestLoadedCount = 0;
     let currentAudio = null;
     let audioCtx = null;
     let lastSpoken = { text: '', lang: 'vi-VN' };
 
-    // 自动拉取仓库根目录的 audio_manifest.json（与 GitHub Actions 实时同步）
     async function loadAudioManifest() {
       const badge = document.getElementById('uiAudioStatus');
       const inlineCount = Object.keys(AUDIO_MAP).length;
@@ -916,7 +929,7 @@
       }
     }
 
-    // 与 generate_audio.py 完全一致的 MD5 前 12 位文件名算法（纯 JS RFC 1321 + UTF-8）
+    // 与 generate_audio.py 一致的纯 JS MD5 前 12 位算法
     const MD5_K = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000) >>> 0);
     const MD5_S = [
       7,12,17,22,7,12,17,22,7,12,17,22,7,12,17,22,
@@ -1030,7 +1043,6 @@
       }
     }
 
-    // 清脆木琴/和弦音效（无刺耳蜂鸣）
     function playChime(type = 'tap') {
       if (!state.soundOn) return;
       try {
@@ -1058,18 +1070,21 @@
     }
 
     // =========================================================================
-    // 2. 完整 4 大阶段 · 18 关双向词库（112 词 + 8 句型 + 6 轮 BOSS 对话）
+    // 2. 扩容词库（352 词 + 24 句型 + 16 轮双向 BOSS 对话）
+    // 词条紧凑格式：[中文, 拼音, 越南语, 提示说明, 是否同源词(1=是)]
     // =========================================================================
+    const mk = rows => rows.map(r => ({ zh: r[0], py: r[1], vi: r[2], note: r[3] || '', cognate: !!r[4] }));
+
     const TONE_TRAPS = {
       zh2vi: [
-        { main: 'má', note: '锐声(ˊ) = 妈妈 / 脸颊，与 ma(鬼) 声调不同！' },
+        { main: 'má', note: '锐声(ˊ) = 妈妈 / 脸颊，区别于 ma(鬼)！' },
         { main: 'mà', note: '玄声(ˋ) = 但是 / 而，声调向下走！' },
         { main: 'mả', note: '问声(̉) = 坟墓，先降后微升！' },
-        { main: 'mã', note: '跌声(̃) = 马 / 号码，中间微停顿再扬起！' },
+        { main: 'mã', note: '跌声(̃) = 马 / 号码，中间停顿再扬起！' },
         { main: 'mạ', note: '重声(̣) = 秧苗，短促下沉！' }
       ],
       vi2zh: [
-        { main: '麻', py: 'má', note: '二声 má，别和 妈(mā) / 马(mǎ) / 骂(mà) 混淆！' },
+        { main: '麻', py: 'má', note: '二声 má，别混成 妈(mā) / 马(mǎ) / 骂(mà)！' },
         { main: '马', py: 'mǎ', note: '三声 mǎ，先降后升！' },
         { main: '骂', py: 'mà', note: '四声 mà，干脆下降！' },
         { main: '卖', py: 'mài', note: '卖(mài)=bán，别看成 买(mǎi)=mua！' },
@@ -1078,275 +1093,569 @@
     };
 
     const LEVELS = [
-      // Stage 1: 新手村 (A1 入门)
+      // Stage 1: 新手村 (A1 入门 · 80 词)
       {
         id: 1, stage: 1, mode: 'pair', grid: 4, mascot: '🦉',
         titleZh: '初见河内 · 问候', titleVi: 'Chào hỏi cơ bản',
-        subZh: '4组×2对？不，8组高频问候轻松配对', subVi: 'Ghép 8 cặp câu chào quen thuộc',
-        words: [
-          { zh: '你好', py: 'nǐ hǎo', vi: 'xin chào', note: '最常用日常问候' },
-          { zh: '谢谢', py: 'xiè xie', vi: 'cảm ơn', note: 'cảm ơn = 感恩/谢谢', cognate: true },
-          { zh: '对不起', py: 'duì bu qǐ', vi: 'xin lỗi', note: '抱歉礼貌用语' },
-          { zh: '没关系', py: 'méi guān xi', vi: 'không sao đâu', note: 'sao=事，哪里都无妨' },
-          { zh: '再见', py: 'zài jiàn', vi: 'tạm biệt', note: 'tạm=暂，biệt=别', cognate: true },
-          { zh: '没问题', py: 'méi wèn tí', vi: 'không vấn đề', note: 'vấn đề=问题(同源)', cognate: true },
-          { zh: '多少钱', py: 'duō shao qián', vi: 'bao nhiêu tiền', note: 'tiền=钱(同源)', cognate: true },
-          { zh: '请帮我', py: 'qǐng bāng wǒ', vi: 'làm ơn giúp tôi', note: '求助开场必备' }
-        ]
+        subZh: '分 3 批掌握 24 个高频问候与社交表达', subVi: 'Học 24 câu chào giao tiếp qua 3 lượt',
+        words: mk([
+          ['你好','nǐ hǎo','xin chào','日常问候'],
+          ['谢谢','xiè xie','cảm ơn','cảm ơn=感恩',1],
+          ['对不起','duì bu qǐ','xin lỗi','礼貌道歉'],
+          ['没关系','méi guān xi','không sao đâu','回复道歉'],
+          ['再见','zài jiàn','tạm biệt','tạm=暂 biệt=别',1],
+          ['没问题','méi wèn tí','không vấn đề','vấn đề=问题',1],
+          ['请问','qǐng wèn','xin hỏi','问路开场'],
+          ['请帮我','qǐng bāng wǒ','làm ơn giúp tôi','求助必备'],
+
+          ['早上好','zǎo shang hǎo','chào buổi sáng','sáng=早晨'],
+          ['晚上好','wǎn shang hǎo','chào buổi tối','tối=晚上'],
+          ['晚安','wǎn ān','chúc ngủ ngon','ngủ=睡 ngon=香'],
+          ['不客气','bú kè qi','không có gì','回复谢谢'],
+          ['等一下','děng yí xià','đợi một chút','chút=一点'],
+          ['慢慢来','màn màn lái','từ từ thôi','放慢节奏'],
+          ['明白了','míng bai le','hiểu rồi','表达已懂'],
+          ['听不懂','tīng bu dǒng','không nghe hiểu','请对方慢说'],
+
+          ['再说一遍','zài shuō yí biàn','nói lại lần nữa','lần nữa=再一次'],
+          ['说慢点','shuō màn diǎn','nói chậm thôi','chậm=慢'],
+          ['很高兴认识你','hěn gāo xìng rèn shi nǐ','rất vui được gặp bạn','初次见面'],
+          ['你叫什么名字','nǐ jiào shén me míng zi','bạn tên là gì','询问姓名'],
+          ['我是中国人','wǒ shì zhōng guó rén','tôi là người Trung Quốc','自我介绍',1],
+          ['没时间','méi shí jiān','không có thời gian','thời gian=时间',1],
+          ['太好了','tài hǎo le','tuyệt quá','赞美感叹'],
+          ['祝你好运','zhù nǐ hǎo yùn','chúc bạn may mắn','may mắn=幸运']
+        ])
       },
       {
         id: 2, stage: 1, mode: 'pair', grid: 4, mascot: '🧮',
-        titleZh: '数字计量 · 算账', titleVi: 'Số đếm & Thanh toán',
-        subZh: '越南盾标价动辄成千上万，先拿下数字', subVi: 'Làm quen các con số tiếng Trung',
-        words: [
-          { zh: '一', py: 'yī', vi: 'một', note: '注意别读错重声(̣)' },
-          { zh: '二', py: 'èr', vi: 'hai', note: '数字 2' },
-          { zh: '三', py: 'sān', vi: 'ba', note: '数字 3' },
-          { zh: '十', py: 'shí', vi: 'mười', note: '数字 10' },
-          { zh: '百', py: 'bǎi', vi: 'trăm', note: 'một trăm = 一百' },
-          { zh: '千', py: 'qiān', vi: 'nghìn', note: '十千=一万越南盾' },
-          { zh: '万', py: 'wàn', vi: 'vạn', note: 'vạn=万(同源)', cognate: true },
-          { zh: '一半', py: 'yí bàn', vi: 'một nửa', note: '半价/一半量常用' }
-        ]
+        titleZh: '数字时间 · 计量', titleVi: 'Số đếm & Thời gian',
+        subZh: '分 3 批掌握 24 个数字、报价与时间词', subVi: 'Học 24 từ số lượng và thời gian',
+        words: mk([
+          ['一','yī','một','数字 1'],
+          ['二','èr','hai','数字 2'],
+          ['三','sān','ba','数字 3'],
+          ['四','sì','bốn','数字 4'],
+          ['五','wǔ','năm','数字 5，防混“年”'],
+          ['十','shí','mười','数字 10'],
+          ['百','bǎi','trăm','một trăm=一百'],
+          ['千','qiān','nghìn','10千=1万盾'],
+
+          ['万','wàn','vạn','vạn=万',1],
+          ['百万','bǎi wàn','một triệu','1 triệu=一百万'],
+          ['一半','yí bàn','một nửa','半价常用'],
+          ['全部','quán bù','tất cả','全部/所有'],
+          ['多少','duō shao','bao nhiêu','问数量/价格'],
+          ['多少钱','duō shao qián','bao nhiêu tiền','tiền=钱',1],
+          ['一点点','yì diǎn diǎn','một chút xíu','少糖/少冰'],
+          ['足够','zú gòu','đủ rồi','够用'],
+
+          ['今天','jīn tiān','hôm nay','当天'],
+          ['明天','míng tiān','ngày mai','隔日'],
+          ['昨天','zuó tiān','hôm qua','前一日'],
+          ['现在','xiàn zài','bây giờ','当下时间'],
+          ['分钟','fēn zhōng','phút','时间分钟'],
+          ['小时','xiǎo shí','giờ','小时/点钟'],
+          ['星期','xīng qī','tuần','周/星期'],
+          ['马上','mǎ shàng','ngay lập tức','lập tức=立即',1]
+        ])
       },
       {
         id: 3, stage: 1, mode: 'pair', grid: 4, mascot: '🎒',
-        titleZh: '随身用品 · 日常', titleVi: 'Đồ dùng hằng ngày',
-        subZh: '出门与住处天天会碰到的随身物件', subVi: 'Đồ dùng thiết yếu mỗi ngày',
-        words: [
-          { zh: '手机', py: 'shǒu jī', vi: 'điện thoại', note: 'điện thoại=电话(同源)', cognate: true },
-          { zh: '充电器', py: 'chōng diàn qì', vi: 'cục sạc', note: 'sạc=充电' },
-          { zh: '钥匙', py: 'yào shi', vi: 'chìa khóa', note: '进门/酒店钥匙' },
-          { zh: '纸巾', py: 'zhǐ jīn', vi: 'khăn giấy', note: 'khăn=巾，giấy=纸' },
-          { zh: '牙刷', py: 'yá shuā', vi: 'bàn chải đánh răng', note: 'đánh răng=刷牙' },
-          { zh: '毛巾', py: 'máo jīn', vi: 'khăn tắm', note: '酒店常用词' },
-          { zh: '雨伞', py: 'yǔ sǎn', vi: 'cái ô', note: 'rain/sun 伞' },
-          { zh: '矿泉水', py: 'kuàng quán shuǐ', vi: 'nước suối', note: 'nước=水' }
-        ]
+        titleZh: '随身用品 · 居家', titleVi: 'Đồ dùng hằng ngày',
+        subZh: '分 4 批掌握 32 个电子、洗漱与居家物品', subVi: 'Học 32 vật dụng thiết yếu qua 4 lượt',
+        words: mk([
+          ['手机','shǒu jī','điện thoại','điện thoại=电话',1],
+          ['充电器','chōng diàn qì','cục sạc','sạc=充电'],
+          ['充电宝','chōng diàn bǎo','sạc dự phòng','移动电源'],
+          ['耳机','ěr jī','tai nghe','随身听歌'],
+          ['插座','chā zuò','ổ cắm','插电接口'],
+          ['转换插头','zhuǎn huàn chā tóu','đầu chuyển đổi','出国充电'],
+          ['钥匙','yào shi','chìa khóa','进门锁匙'],
+          ['钱包','qián bāo','ví tiền','装卡现金'],
+
+          ['牙刷','yá shuā','bàn chải đánh răng','刷牙工具'],
+          ['牙膏','yá gāo','kem đánh răng','kem=膏/霜'],
+          ['毛巾','máo jīn','khăn tắm','浴巾/毛巾'],
+          ['纸巾','zhǐ jīn','khăn giấy','餐巾纸'],
+          ['湿巾','shī jīn','khăn ướt','ướt=湿'],
+          ['洗发水','xǐ fà shuǐ','dầu gội','头发清洁'],
+          ['沐浴露','mù yù lù','sữa tắm','洗澡用品'],
+          ['防晒霜','fáng shài shuāng','kem chống nắng','户外防晒'],
+
+          ['雨伞','yǔ sǎn','cái ô','遮雨防晒'],
+          ['墨镜','mò jìng','kính râm','太阳镜'],
+          ['拖鞋','tuō xié','dép','居家/沙滩鞋'],
+          ['背包','bēi bāo','ba lô','随身背包'],
+          ['帽子','mào zi','mũ','帽/头盔'],
+          ['矿泉水','kuàng quán shuǐ','nước suối','瓶装水'],
+          ['剪刀','jiǎn dāo','kéo','剪裁工具'],
+          ['驱蚊液','qū wén yè','thuốc xịt muỗi','热带防蚊'],
+
+          ['枕头','zhěn tou','gối','睡觉用品'],
+          ['被子','bèi zi','chăn','南方常说 mền'],
+          ['床单','chuáng dān','ga giường','更换床品'],
+          ['杯子','bēi zi','cái cốc','喝水用'],
+          ['梳子','shū zi','lược','梳理头发'],
+          ['肥皂','féi zào','xà phòng','洗手香皂'],
+          ['创可贴','chuāng kě tiē','băng cá nhân','伤口应急'],
+          ['镜子','jìng zi','gương','照镜子']
+        ])
       },
 
-      // Stage 2: 初级村庄 (A1 基础 · 5×5 配对 + 声调陷阱 + 自动温故)
+      // Stage 2: 初级村庄 (A1 基础 · 128 词)
       {
-        id: 4, stage: 2, mode: 'pair', grid: 5, mascot: '✈️',
+        id: 4, stage: 2, mode: 'blind', grid: 5, mascot: '✈️',
         titleZh: '机场通关 · 登机', titleVi: 'Thủ tục sân bay',
-        subZh: '关闭色标！避开紫框声调陷阱', subVi: 'Tránh bẫy thanh điệu',
-        words: [
-          { zh: '护照', py: 'hù zhào', vi: 'hộ chiếu', note: 'hộ chiếu=护照(同源)', cognate: true },
-          { zh: '签证', py: 'qiān zhèng', vi: 'thị thực', note: '过关核验文件' },
-          { zh: '登机牌', py: 'dēng jī pái', vi: 'thẻ lên máy bay', note: 'thẻ=牌/卡' },
-          { zh: '行李箱', py: 'xíng li xiāng', vi: 'vali', note: '音译行李箱' },
-          { zh: '安检', py: 'ān jiǎn', vi: 'kiểm tra an ninh', note: 'an ninh=安宁(同源)', cognate: true },
-          { zh: '登机口', py: 'dēng jī kǒu', vi: 'cổng lên máy bay', note: 'cổng=门口' },
-          { zh: '航班延误', py: 'háng bān yán wù', vi: 'chuyến bay bị trễ', note: 'trễ=延误/迟到' },
-          { zh: '海关', py: 'hǎi guān', vi: 'hải quan', note: 'hải quan=海关(同源)', cognate: true }
-        ]
+        subZh: '3 批共 24 词 · 蓝块🔊盲听 + 紫框声调陷阱', subVi: '24 từ sân bay · Nghe mù & tránh bẫy',
+        words: mk([
+          ['护照','hù zhào','hộ chiếu','hộ chiếu=护照',1],
+          ['签证','qiān zhèng','thị thực','Visa'],
+          ['机票','jī piào','vé máy bay','máy bay=飞机'],
+          ['登机牌','dēng jī pái','thẻ lên máy bay','thẻ=牌/卡'],
+          ['海关','hǎi guān','hải quan','hải quan=海关',1],
+          ['入境','rù jìng','nhập cảnh','nhập cảnh=入境',1],
+          ['出境','chū jìng','xuất cảnh','xuất cảnh=出境',1],
+          ['安检','ān jiǎn','kiểm tra an ninh','an ninh=安宁',1],
+
+          ['行李箱','xíng li xiāng','vali','旅行箱'],
+          ['随身行李','suí shēn xíng li','hành lý xách tay','手提登机箱'],
+          ['托运行李','tuō yùn xíng li','hành lý ký gửi','ký gửi=寄送'],
+          ['超重','chāo zhòng','quá cân','行李超重费'],
+          ['行李提取','xíng li tí qǔ','nhận hành lý','下机转盘处'],
+          ['登机口','dēng jī kǒu','cổng lên máy bay','cổng=门/口'],
+          ['值机柜台','zhí jī guì tái','quầy làm thủ tục','thủ tục=手续',1],
+          ['免税店','miǎn shuì diàn','cửa hàng miễn thuế','miễn thuế=免税',1],
+
+          ['航班延误','háng bān yán wù','chuyến bay bị trễ','trễ=延误'],
+          ['单程票','dān chéng piào','vé một chiều','单程航班'],
+          ['往返票','wǎng fǎn piào','vé khứ hồi','khứ hồi=去回',1],
+          ['靠窗座位','kào chuāng zuò wèi','ghế cạnh cửa sổ','选座偏好'],
+          ['靠走道座位','kào zǒu dào zuò wèi','ghế cạnh lối đi','方便出入'],
+          ['安全带','ān quán dài','dây an toàn','an toàn=安全',1],
+          ['转机','zhuǎn jī','quá cảnh','中转航班'],
+          ['直飞','zhí fēi','bay thẳng','直达不中转']
+        ])
       },
       {
-        id: 5, stage: 2, mode: 'pair', grid: 5, mascot: '🚕',
-        titleZh: '打车交通 · 导航', titleVi: 'Đi taxi & Chỉ đường',
-        subZh: '听清方向词并避开紫框陷阱', subVi: 'Luyện nghe hướng đi và giao thông',
-        words: [
-          { zh: '出租车', py: 'chū zū chē', vi: 'taxi', note: '双语通用词' },
-          { zh: '司机', py: 'sī jī', vi: 'tài xế', note: '称呼司机师傅' },
-          { zh: '地址', py: 'dì zhǐ', vi: 'địa chỉ', note: 'địa chỉ=地址(同源)', cognate: true },
-          { zh: '直走', py: 'zhí zǒu', vi: 'đi thẳng', note: 'thẳng=直' },
-          { zh: '左转', py: 'zuǒ zhuǎn', vi: 'rẽ trái', note: 'trái=左，常搭配 ở đây' },
-          { zh: '右转', py: 'yòu zhuǎn', vi: 'rẽ phải', note: 'phải=右' },
-          { zh: '停车', py: 'tíng chē', vi: 'dừng xe', note: '到达目的地必说' },
-          { zh: '堵车', py: 'dǔ chē', vi: 'kẹt xe', note: '高峰期高频词' }
-        ]
+        id: 5, stage: 2, mode: 'blind', grid: 5, mascot: '🚕',
+        titleZh: '打车交通 · 问路', titleVi: 'Đi taxi & Chỉ đường',
+        subZh: '3 批共 24 词 · 听清方向词与出行表达', subVi: '24 từ đi lại và giao thông',
+        words: mk([
+          ['出租车','chū zū chē','taxi','打车通用'],
+          ['司机','sī jī','tài xế','称呼师傅'],
+          ['地址','dì zhǐ','địa chỉ','địa chỉ=地址',1],
+          ['直走','zhí zǒu','đi thẳng','直行'],
+          ['左转','zuǒ zhuǎn','rẽ trái','左拐'],
+          ['右转','yòu zhuǎn','rẽ phải','右拐'],
+          ['停车','tíng chē','dừng xe','靠边停车'],
+          ['堵车','dǔ chē','kẹt xe','高峰塞车'],
+
+          ['掉头','diào tóu','quay đầu','路边调头'],
+          ['十字路口','shí zì lù kǒu','ngã tư','四叉路口'],
+          ['红绿灯','hóng lǜ dēng','đèn giao thông','giao thông=交通',1],
+          ['环岛','huán dǎo','vòng xoay','转盘路口'],
+          ['接我','jiē wǒ','đón tôi','网约车定位'],
+          ['送我到','sòng wǒ dào','cho tôi đến','说目的地'],
+          ['打表器','dǎ biǎo qì','đồng hồ tính tiền','打表计费'],
+          ['过路费','guò lù fèi','phí cầu đường','高速收费'],
+
+          ['摩托车','mó tuō chē','xe máy','日常主力车'],
+          ['头盔','tóu kuī','mũ bảo hiểm','骑车必戴'],
+          ['公交站','gōng jiāo zhàn','trạm xe buýt','巴士站台'],
+          ['火车站','huǒ chē zhàn','ga tàu','火车站'],
+          ['加油站','jiā yóu zhàn','trạm xăng','加油站'],
+          ['人行道','rén xíng dào','vỉa hè','步行侧道'],
+          ['很远','hěn yuǎn','rất xa','距离较远'],
+          ['很近','hěn jìn','rất gần','步行可达']
+        ])
       },
       {
-        id: 6, stage: 2, mode: 'pair', grid: 5, mascot: '🏨',
+        id: 6, stage: 2, mode: 'blind', grid: 5, mascot: '🏨',
         titleZh: '酒店入住 · 住宿', titleVi: 'Nhận phòng khách sạn',
-        subZh: '预订、退房与房间设施一次拿下', subVi: 'Từ vựng đặt và ở khách sạn',
-        words: [
-          { zh: '酒店', py: 'jiǔ diàn', vi: 'khách sạn', note: 'khách sạn=客栈(同源)', cognate: true },
-          { zh: '预订', py: 'yù dìng', vi: 'đặt trước', note: '提前订房/订位' },
-          { zh: '房卡', py: 'fáng kǎ', vi: 'thẻ phòng', note: 'thẻ=卡，phòng=房', cognate: true },
-          { zh: '退房', py: 'tuì fáng', vi: 'trả phòng', note: 'Check-out' },
-          { zh: '空调', py: 'kōng tiáo', vi: 'máy lạnh', note: 'máy=机，lạnh=冷' },
-          { zh: '热水', py: 'rè shuǐ', vi: 'nước nóng', note: 'nóng=热' },
-          { zh: '无线网', py: 'wú xiàn wǎng', vi: 'wifi', note: '询问密码常用' },
-          { zh: '打扫房间', py: 'dǎ sǎo fáng jiān', vi: 'dọn phòng', note: 'dọn=收拾/打扫' }
-        ]
+        subZh: '3 批共 24 词 · 预订、设施与客房服务', subVi: '24 từ khách sạn và dịch vụ phòng',
+        words: mk([
+          ['酒店','jiǔ diàn','khách sạn','khách sạn=客栈',1],
+          ['预订','yù dìng','đặt trước','提前订房'],
+          ['前台','qián tái','lễ tân','办入住柜台'],
+          ['房卡','fáng kǎ','thẻ phòng','phòng=房',1],
+          ['押金','yā jīn','tiền cọc','退房退回'],
+          ['退房','tuì fáng','trả phòng','Check-out'],
+          ['提前入住','tí qián rù zhù','nhận phòng sớm','Early check-in'],
+          ['延迟退房','yán chí tuì fáng','trả phòng muộn','Late check-out'],
+
+          ['空调','kōng tiáo','máy lạnh','lạnh=冷'],
+          ['热水','rè shuǐ','nước nóng','nóng=热'],
+          ['无线网','wú xiàn wǎng','wifi','询问密码'],
+          ['吹风机','chuī fēng jī','máy sấy tóc','吹干头发'],
+          ['电梯','diàn tī','thang máy','上下楼'],
+          ['阳台','yáng tái','ban công','通风观景'],
+          ['加床','jiā chuáng','thêm giường','多人入住'],
+          ['安静房间','ān jìng fáng jiān','phòng yên tĩnh','选房偏好'],
+
+          ['打扫房间','dǎ sǎo fáng jiān','dọn phòng','清洁保洁'],
+          ['含早餐','hán zǎo cān','bao gồm bữa sáng','确认餐食'],
+          ['洗衣服务','xǐ yī fú wù','giặt ủi','送洗衣物'],
+          ['寄存行李','jì cún xíng li','gửi hành lý','退房后寄存'],
+          ['海景房','hǎi jǐng fáng','phòng hướng biển','景观房型'],
+          ['换房间','huàn fáng jiān','đổi phòng','遇到问题'],
+          ['请勿打扰','qǐng wù dǎ rǎo','không làm phiền','挂门提示'],
+          ['叫醒服务','jiào xǐng fú wù','báo thức','早班机常用']
+        ])
       },
       {
-        id: 7, stage: 2, mode: 'pair', grid: 5, mascot: '🛍️',
+        id: 7, stage: 2, mode: 'blind', grid: 5, mascot: '🛍️',
         titleZh: '购物砍价 · 支付', titleVi: 'Mua sắm & Mặc cả',
-        subZh: '逛夜市与超市实用短词训练', subVi: 'Mua sắm và thanh toán thực tế',
-        words: [
-          { zh: '超市', py: 'chāo shì', vi: 'siêu thị', note: 'siêu thị=超市(同源)', cognate: true },
-          { zh: '打折', py: 'dǎ zhé', vi: 'giảm giá', note: 'giảm=减，giá=价', cognate: true },
-          { zh: '太贵了', py: 'tài guì le', vi: 'đắt quá', note: '砍价开场词' },
-          { zh: '便宜点', py: 'pián yi diǎn', vi: 'rẻ hơn chút', note: 'rẻ=便宜' },
-          { zh: '现金', py: 'xiàn jīn', vi: 'tiền mặt', note: '纸币付款' },
-          { zh: '扫码支付', py: 'sǎo mǎ zhī fù', vi: 'quét mã thanh toán', note: 'thanh toán=清算(同源)', cognate: true },
-          { zh: '发票', py: 'fā piào', vi: 'hóa đơn', note: '报销/收据凭证' },
-          { zh: '试穿', py: 'shì chuān', vi: 'mặc thử', note: '买衣服必问' }
-        ]
+        subZh: '3 批共 24 词 · 砍价、付款与退换保障', subVi: '24 từ mua sắm và thanh toán',
+        words: mk([
+          ['超市','chāo shì','siêu thị','siêu thị=超市',1],
+          ['打折','dǎ zhé','giảm giá','giảm giá=减价',1],
+          ['太贵了','tài guì le','đắt quá','砍价开场'],
+          ['便宜点','pián yi diǎn','rẻ hơn chút','rẻ=便宜'],
+          ['一口价','yì kǒu jià','giá cố định','不还价'],
+          ['试穿','shì chuān','mặc thử','服装试衣'],
+          ['尺码','chǐ mǎ','kích cỡ','问大小号'],
+          ['其他颜色','qí tā yán sè','màu khác','换颜色挑选'],
+
+          ['现金','xiàn jīn','tiền mặt','纸币付款'],
+          ['扫码支付','sǎo mǎ zhī fù','quét mã thanh toán','thanh toán=清算',1],
+          ['信用卡','xìn yòng kǎ','thẻ tín dụng','刷卡支付'],
+          ['零钱','líng qián','tiền lẻ','找零/小额币'],
+          ['发票','fā piào','hóa đơn','报销凭证'],
+          ['收据','shōu jù','biên lai','购物小票'],
+          ['退款','tuì kuǎn','hoàn tiền','取消订单'],
+          ['退换','tuì huàn','đổi trả','尺码/质量问题'],
+
+          ['塑料袋','sù liào dài','túi nilon','打包袋子'],
+          ['正品','zhèng pǐn','hàng chính hãng','防踩雷'],
+          ['假货','jiǎ huò','hàng giả','辨别真伪'],
+          ['赠品','zèng pǐn','quà tặng','买就送'],
+          ['特产','tè chǎn','đặc sản','đặc sản=特产',1],
+          ['包装礼盒','bāo zhuāng lǐ hé','hộp quà','送礼打包'],
+          ['保修','bǎo xiū','bảo hành','bảo hành=保行',1],
+          ['卖光了','mài guāng le','hết hàng rồi','断货售罄']
+        ])
       },
       {
-        id: 8, stage: 2, mode: 'pair', grid: 5, mascot: '🍜',
-        titleZh: '饮食美食 · 寻味', titleVi: 'Ẩm thực đường phố',
-        subZh: '河粉、法棍与冰奶咖啡点单高频词', subVi: 'Gọi món ăn và đồ uống quen thuộc',
-        words: [
-          { zh: '牛肉河粉', py: 'niú ròu hé fěn', vi: 'phở bò', note: 'bò=牛' },
-          { zh: '法棍三明治', py: 'fǎ gùn sān míng zhì', vi: 'bánh mì', note: '街头国民早餐' },
-          { zh: '冰奶咖啡', py: 'bīng nǎi kā fēi', vi: 'cà phê sữa đá', note: 'sữa=奶，đá=冰' },
-          { zh: '春卷', py: 'chūn juǎn', vi: 'gỏi cuốn', note: '清爽米纸卷' },
-          { zh: '炒饭', py: 'chǎo fàn', vi: 'cơm chiên', note: 'cơm=饭，chiên=炒/煎' },
-          { zh: '海鲜', py: 'hǎi xiān', vi: 'hải sản', note: 'hải sản=海产(同源)', cognate: true },
-          { zh: '不要香菜', py: 'bú yào xiāng cài', vi: 'không bỏ rau mùi', note: '忌口必备句' },
-          { zh: '少放冰', py: 'shǎo fàng bīng', vi: 'ít đá thôi', note: '点饮料超实用' }
-        ]
+        id: 8, stage: 2, mode: 'blind', grid: 5, mascot: '🍜',
+        titleZh: '饮食美食 · 水果饮品', titleVi: 'Ẩm thực & Trái cây',
+        subZh: '4 批共 32 词 · 主食、海鲜、水果与忌口', subVi: '32 từ món ăn, hải sản và đồ uống',
+        words: mk([
+          ['牛肉河粉','niú ròu hé fěn','phở bò','国民美食'],
+          ['法棍三明治','fǎ gùn sān míng zhì','bánh mì','街头早餐'],
+          ['春卷','chūn juǎn','gỏi cuốn','清爽米纸卷'],
+          ['炒饭','chǎo fàn','cơm chiên','蛋/海鲜炒饭'],
+          ['米饭','mǐ fàn','cơm trắng','白饭配菜'],
+          ['鸡肉粉','jī ròu fěn','phở gà','gà=鸡'],
+          ['烤肉米粉','kǎo ròu mǐ fěn','bún chả','河内经典'],
+          ['火锅','huǒ guō','lẩu','聚餐热门'],
+
+          ['海鲜','hǎi xiān','hải sản','hải sản=海产',1],
+          ['虾','xiā','tôm','白灼/烧烤'],
+          ['蟹','xiè','cua','海蟹/青蟹'],
+          ['鱿鱼','yóu yú','mực','烤鱿鱼'],
+          ['鱼','yú','cá','清蒸/香煎'],
+          ['猪肉','zhū ròu','thịt lợn','标准用法'],
+          ['牛肉','niú ròu','thịt bò','牛腩/肥牛'],
+          ['鸡肉','jī ròu','thịt gà','鸡腿/鸡胸'],
+
+          ['冰奶咖啡','bīng nǎi kā fēi','cà phê sữa đá','越式经典'],
+          ['奶茶','nǎi chá','trà sữa','逛街饮品'],
+          ['柠檬茶','níng méng chá','trà chanh','解腻冰饮'],
+          ['啤酒','pí jiǔ','bia','夜市大排档'],
+          ['椰子','yē zi','dừa','鲜青椰'],
+          ['芒果','máng guǒ','xoài','热带必吃'],
+          ['榴莲','liú lián','sầu riêng','热带果王'],
+          ['火龙果','huǒ lóng guǒ','thanh long','thanh long=青龙',1],
+
+          ['不要香菜','bú yào xiāng cài','không bỏ rau mùi','忌口必说'],
+          ['少放冰','shǎo fàng bīng','ít đá thôi','点饮料高频'],
+          ['少糖','shǎo táng','ít đường','控糖点单'],
+          ['不要辣','bú yào là','không cay','不吃辣'],
+          ['辣','là','cay','香辣/微辣'],
+          ['甜','tián','ngọt','甘甜'],
+          ['咸','xián','mặn','口味偏咸'],
+          ['买单','mǎi dān','tính tiền','吃完结账']
+        ])
       },
 
-      // Stage 3: 进阶城镇 (A2 实用生活)
+      // Stage 3: 进阶城镇 (A2 实用生活 · 72 词 + 12 句)
       {
-        id: 9, stage: 3, mode: 'pair', grid: 5, mascot: '🏠',
-        titleZh: '租房水电 · 居住', titleVi: 'Thuê nhà & Sinh hoạt',
-        subZh: '在越南/中国长住必会的生活管理词', subVi: 'Từ vựng thuê nhà và tiện ích',
-        words: [
-          { zh: '房租', py: 'fáng zū', vi: 'tiền thuê nhà', note: '每月固定支出' },
-          { zh: '押金', py: 'yā jīn', vi: 'tiền cọc', note: '退租前记得核对' },
-          { zh: '水电费', py: 'shuǐ diàn fèi', vi: 'tiền điện nước', note: 'điện=电，nước=水' },
-          { zh: '洗衣机', py: 'xǐ yī jī', vi: 'máy giặt', note: '居家电器' },
-          { zh: '冰箱', py: 'bīng xiāng', vi: 'tủ lạnh', note: 'tủ=柜子，lạnh=冷' },
-          { zh: '停电了', py: 'tíng diàn le', vi: 'mất điện rồi', note: '报修常用语' },
-          { zh: '修理', py: 'xiū lǐ', vi: 'sửa chữa', note: '东西坏了找维修' },
-          { zh: '邻居', py: 'lín jū', vi: 'hàng xóm', note: '附近住户' }
-        ]
+        id: 9, stage: 3, mode: 'blind', grid: 5, mascot: '🏠',
+        titleZh: '租房水电 · 维修', titleVi: 'Thuê nhà & Sửa chữa',
+        subZh: '3 批共 24 词 · 签约、账单与居家报修', subVi: '24 từ thuê nhà và sinh hoạt',
+        words: mk([
+          ['房租','fáng zū','tiền thuê nhà','每月租金'],
+          ['租房合同','zū fáng hé tong','hợp đồng thuê nhà','hợp đồng=合同',1],
+          ['房东','fáng dōng','chủ nhà','业主联系'],
+          ['中介','zhōng jiè','môi giới','看房顾问'],
+          ['退租','tuì zū','trả nhà','提前通知'],
+          ['续租','xù zū','gia hạn thuê','到期续签'],
+          ['邻居','lín jū','hàng xóm','周围住户'],
+          ['保安','bǎo ān','bảo vệ','bảo vệ=保卫',1],
+
+          ['水电费','shuǐ diàn fèi','tiền điện nước','生活账单'],
+          ['物业费','wù yè fèi','phí quản lý','quản lý=管理',1],
+          ['停电了','tíng diàn le','mất điện rồi','报修说明'],
+          ['停水了','tíng shuǐ le','mất nước rồi','急需处理'],
+          ['网费','wǎng fèi','tiền mạng','宽带账单'],
+          ['垃圾','lā jī','rác','倒垃圾点'],
+          ['厨房','chú fáng','nhà bếp','做饭空间'],
+          ['卫生间','wèi shēng jiān','nhà vệ sinh','vệ sinh=卫生',1],
+
+          ['洗衣机','xǐ yī jī','máy giặt','家电必备'],
+          ['冰箱','bīng xiāng','tủ lạnh','冷藏保鲜'],
+          ['漏水','lòu shuǐ','bị rò nước','水管漏水'],
+          ['门锁','mén suǒ','khóa cửa','锁具维修'],
+          ['修理','xiū lǐ','sửa chữa','联系师傅'],
+          ['坏了','huài le','hỏng rồi','说明故障'],
+          ['蚊子','wén zi','muỗi','热带常见问题'],
+          ['油烟机','yóu yān jī','máy hút mùi','厨房电器']
+        ])
       },
       {
-        id: 10, stage: 3, mode: 'pair', grid: 5, mascot: '🏥',
+        id: 10, stage: 3, mode: 'blind', grid: 5, mascot: '🏥',
         titleZh: '医院药店 · 健康', titleVi: 'Bệnh viện & Nhà thuốc',
-        subZh: '身体不适时能精准表达症状', subVi: 'Khám bệnh và mua thuốc cơ bản',
-        words: [
-          { zh: '医院', py: 'yī yuàn', vi: 'bệnh viện', note: 'bệnh viện=病院(同源)', cognate: true },
-          { zh: '药店', py: 'yào diàn', vi: 'tiệm thuốc', note: '买非处方药' },
-          { zh: '发烧', py: 'fā shāo', vi: 'bị sốt', note: '描述体温高' },
-          { zh: '头痛', py: 'tóu tòng', vi: 'đau đầu', note: 'đau=痛，đầu=头' },
-          { zh: '肚子痛', py: 'dù zi tòng', vi: 'đau bụng', note: '肠胃不适高频词' },
-          { zh: '过敏', py: 'guò mǐn', vi: 'dị ứng', note: '用药与饮食提醒' },
-          { zh: '医生', py: 'yī shēng', vi: 'bác sĩ', note: '称呼医生' },
-          { zh: '挂号', py: 'guà hào', vi: 'đăng ký khám', note: '就医第一步' }
-        ]
+        subZh: '3 批共 24 词 · 就医、症状与常用药护理', subVi: '24 từ khám bệnh và mua thuốc',
+        words: mk([
+          ['医院','yī yuàn','bệnh viện','bệnh viện=病院',1],
+          ['药店','yào diàn','tiệm thuốc','买药窗口'],
+          ['医生','yī shēng','bác sĩ','越南语中指医生'],
+          ['护士','hù shi','y tá','护理人员'],
+          ['挂号','guà hào','đăng ký khám','就诊第一步'],
+          ['处方','chǔ fāng','đơn thuốc','处方笺'],
+          ['医疗保险','yī liáo bǎo xiǎn','bảo hiểm y tế','bảo hiểm=保险',1],
+          ['救护车','jiù hù chē','xe cứu thương','急救呼救'],
+
+          ['发烧','fā shāo','bị sốt','体温偏高'],
+          ['头痛','tóu tòng','đau đầu','đau=痛 đầu=头'],
+          ['肚子痛','dù zi tòng','đau bụng','肠胃不适'],
+          ['咳嗽','ké sou','ho','咽喉症状'],
+          ['感冒','gǎn mào','cảm cúm','常见病症'],
+          ['拉肚子','lā dù zi','tiêu chảy','水土不服'],
+          ['过敏','guò mǐn','dị ứng','海鲜/药物过敏'],
+          ['头晕','tóu yūn','chóng mặt','眩晕乏力'],
+
+          ['止痛药','zhǐ tòng yào','thuốc giảm đau','缓解疼痛'],
+          ['退烧药','tuì shāo yào','thuốc hạ sốt','sốt=烧'],
+          ['体温计','tǐ wēn jì','nhiệt kế','测量体温'],
+          ['消毒','xiāo dú','khử trùng','伤口清洁'],
+          ['检查报告','jiǎn chá bào gào','kết quả xét nghiệm','取化验单'],
+          ['打针','dǎ zhēn','tiêm','注射治疗'],
+          ['输液','shū yè','truyền nước','挂点滴'],
+          ['休息','xiū xi','nghỉ ngơi','医嘱休养']
+        ])
       },
       {
-        id: 11, stage: 3, mode: 'pair', grid: 5, mascot: '🏦',
-        titleZh: '银行快递 · 外卖', titleVi: 'Ngân hàng & Giao hàng',
-        subZh: '转账换汇、收发快递与手机办卡', subVi: 'Tài chính cá nhân và giao nhận',
-        words: [
-          { zh: '银行', py: 'yín háng', vi: 'ngân hàng', note: 'ngân hàng=银行(同源)', cognate: true },
-          { zh: '转账', py: 'zhuǎn zhàng', vi: 'chuyển khoản', note: '日常线上支付' },
-          { zh: '取钱', py: 'qǔ qián', vi: 'rút tiền', note: 'ATM 操作' },
-          { zh: '汇率', py: 'huì lǜ', vi: 'tỷ giá', note: '兑换前必看' },
-          { zh: '快递', py: 'kuài dì', vi: 'giao hàng nhanh', note: '寄件/收件' },
-          { zh: '外卖', py: 'wài mài', vi: 'đồ ăn mang về', note: '点餐配送' },
-          { zh: '电话卡', py: 'diàn huà kǎ', vi: 'sim điện thoại', note: '落地办理流量卡' },
-          { zh: '验证码', py: 'yàn zhèng mǎ', vi: 'mã xác nhận', note: 'xác nhận=确认(同源)', cognate: true }
-        ]
+        id: 11, stage: 3, mode: 'blind', grid: 5, mascot: '🏦',
+        titleZh: '银行换汇 · 快递外卖', titleVi: 'Ngân hàng & Giao hàng',
+        subZh: '3 批共 24 词 · 账户换汇、办卡与寄收快递', subVi: '24 từ ngân hàng và giao nhận',
+        words: mk([
+          ['银行','yín háng','ngân hàng','ngân hàng=银行',1],
+          ['转账','zhuǎn zhàng','chuyển khoản','线上付款'],
+          ['取钱','qǔ qián','rút tiền','提现'],
+          ['取款机','qǔ kuǎn jī','cây ATM','街头取款'],
+          ['汇率','huì lǜ','tỷ giá','换汇参考'],
+          ['余额','yú é','số dư','账户余钱'],
+          ['账号','zhàng hào','số tài khoản','转账必填'],
+          ['密码','mì mǎ','mật khẩu','保护隐私'],
+
+          ['电话卡','diàn huà kǎ','sim điện thoại','流量通话卡'],
+          ['验证码','yàn zhèng mǎ','mã xác nhận','xác nhận=确认',1],
+          ['手续费','shǒu xù fèi','phí dịch vụ','跨境汇款费'],
+          ['利率','lì lǜ','lãi suất','存款/贷款'],
+          ['换汇','huàn huì','đổi tiền','外币兑换'],
+          ['存钱','cún qián','gửi tiền','网点存款'],
+          ['冻结','dòng jié','đóng băng','账户异常'],
+          ['开户','kāi hù','mở tài khoản','新办银行卡'],
+
+          ['快递','kuài dì','giao hàng nhanh','快递包裹'],
+          ['外卖','wài mài','đồ ăn mang về','骑手配送'],
+          ['寄件人','jì jiàn rén','người gửi','填发货信息'],
+          ['收件人','shōu jiàn rén','người nhận','填收货信息'],
+          ['运单号','yùn dān hào','mã vận đơn','查物流进度'],
+          ['货到付款','huò dào fù kuǎn','thanh toán khi nhận hàng','COD 常用'],
+          ['易碎品','yì suì pǐn','hàng dễ vỡ','贴提醒标'],
+          ['签收','qiān shōu','ký nhận','收货确认']
+        ])
       },
       {
         id: 12, stage: 3, mode: 'sentence', grid: 4, mascot: '💬',
         titleZh: '生活三消 · 成句', titleVi: 'Ghép câu đời sống',
-        subZh: '按目标语言语序依次点击 3 个词块连成完整句子', subVi: 'Chọn 3 từ theo đúng trật tự tiếng Trung',
+        subZh: '3 批共 12 组句型 · 按地道语序连点 3 词', subVi: '12 câu giao tiếp chia 3 lượt',
         sentences: [
           { vi: ['Tôi', 'muốn đi', 'sân bay'], viFull: 'Tôi muốn đi sân bay', zh: ['我', '想去', '机场'], zhPy: ['wǒ', 'xiǎng qù', 'jī chǎng'], zhFull: '我想去机场', note: '打车直奔机场' },
-          { vi: ['Làm ơn', 'rẽ trái', 'ở đây'], viFull: 'Làm ơn rẽ trái ở đây', zh: ['请', '在这里', '左转'], zhPy: ['qǐng', 'zài zhè lǐ', 'zuǒ zhuǎn'], zhFull: '请在这里左转', note: '注意语序：地点词在中越位置相反！' },
+          { vi: ['Làm ơn', 'rẽ trái', 'ở đây'], viFull: 'Làm ơn rẽ trái ở đây', zh: ['请', '在这里', '左转'], zhPy: ['qǐng', 'zài zhè lǐ', 'zuǒ zhuǎn'], zhFull: '请在这里左转', note: '地点词在中越位置相反' },
           { vi: ['Cho tôi', 'một bát', 'phở bò'], viFull: 'Cho tôi một bát phở bò', zh: ['给我', '一碗', '牛肉河粉'], zhPy: ['gěi wǒ', 'yì wǎn', 'niú ròu hé fěn'], zhFull: '给我一碗牛肉河粉', note: '餐厅经典点单句' },
-          { vi: ['Không', 'bỏ', 'rau mùi'], viFull: 'Không bỏ rau mùi', zh: ['不要', '放', '香菜'], zhPy: ['bú yào', 'fàng', 'xiāng cài'], zhFull: '不要放香菜', note: '忌口表达' }
+          { vi: ['Không', 'bỏ', 'rau mùi'], viFull: 'Không bỏ rau mùi', zh: ['不要', '放', '香菜'], zhPy: ['bú yào', 'fàng', 'xiāng cài'], zhFull: '不要放香菜', note: '忌口表达' },
+
+          { vi: ['Tôi', 'đã đặt', 'phòng rồi'], viFull: 'Tôi đã đặt phòng rồi', zh: ['我', '已经订了', '房间'], zhPy: ['wǒ', 'yǐ jīng dìng le', 'fáng jiān'], zhFull: '我已经订了房间', note: '酒店入住开场' },
+          { vi: ['Cái này', 'giảm giá', 'được không'], viFull: 'Cái này giảm giá được không', zh: ['这个', '可以打折', '吗'], zhPy: ['zhè ge', 'kě yǐ dǎ zhé', 'ma'], zhFull: '这个可以打折吗', note: '购物砍价句' },
+          { vi: ['Mật khẩu', 'wifi', 'là gì'], viFull: 'Mật khẩu wifi là gì', zh: ['无线网', '密码', '是多少'], zhPy: ['wú xiàn wǎng', 'mì mǎ', 'shì duō shao'], zhFull: '无线网密码是多少', note: '注意中心词语序相反' },
+          { vi: ['Cho tôi', 'thanh toán', 'bằng mã'], viFull: 'Cho tôi thanh toán bằng mã', zh: ['我用', '扫码', '付款'], zhPy: ['wǒ yòng', 'sǎo mǎ', 'fù kuǎn'], zhFull: '我用扫码付款', note: '扫码支付常用' },
+
+          { vi: ['Tôi', 'bị', 'đau bụng'], viFull: 'Tôi bị đau bụng', zh: ['我', '肚子', '很痛'], zhPy: ['wǒ', 'dù zi', 'hěn tòng'], zhFull: '我肚子很痛', note: '向医生描述症状' },
+          { vi: ['Phòng', 'bị', 'mất điện rồi'], viFull: 'Phòng bị mất điện rồi', zh: ['房间', '停电', '了'], zhPy: ['fáng jiān', 'tíng diàn', 'le'], zhFull: '房间停电了', note: '房东报修常用' },
+          { vi: ['Làm ơn', 'cho tôi', 'ít đá'], viFull: 'Làm ơn cho tôi ít đá', zh: ['请', '给我', '少放冰'], zhPy: ['qǐng', 'gěi wǒ', 'shǎo fàng bīng'], zhFull: '请给我少放冰', note: '饮品偏好' },
+          { vi: ['Bác sĩ', 'cho tôi', 'đơn thuốc'], viFull: 'Bác sĩ cho tôi đơn thuốc', zh: ['医生', '给我', '开处方'], zhPy: ['yī shēng', 'gěi wǒ', 'kāi chǔ fāng'], zhFull: '医生给我开处方', note: '诊室结语' }
         ]
       },
 
-      // Stage 4: 商业都会 (B1/B2 汉越同源商务外贸 + 双 BOSS 战)
+      // Stage 4: 商业都会 (B1/B2 汉越同源商务外贸 · 72 词 + 12 句 + 16 轮 BOSS)
       {
-        id: 13, stage: 4, mode: 'pair', grid: 5, mascot: '🤝',
-        titleZh: '商务洽谈 · 报价', titleVi: 'Đàm phán & Báo giá',
-        subZh: '高比例汉越同源词，用字根联想秒记商务核心词', subVi: 'Từ Hán-Việt thương mại dễ nhớ',
-        words: [
-          { zh: '合同', py: 'hé tong', vi: 'hợp đồng', note: 'hợp đồng=合同(同源)', cognate: true },
-          { zh: '报价', py: 'bào jià', vi: 'báo giá', note: 'báo giá=报价(同源)', cognate: true },
-          { zh: '合作', py: 'hé zuò', vi: 'hợp tác', note: 'hợp tác=合作(同源)', cognate: true },
-          { zh: '准备', py: 'zhǔn bèi', vi: 'chuẩn bị', note: 'chuẩn bị=准备(同源)', cognate: true },
-          { zh: '方案', py: 'fāng àn', vi: 'phương án', note: 'phương án=方案(同源)', cognate: true },
-          { zh: '会议', py: 'huì yì', vi: 'hội nghị', note: 'hội nghị=会议(同源)', cognate: true },
-          { zh: '谈判', py: 'tán pàn', vi: 'đàm phán', note: 'đàm phán=谈判(同源)', cognate: true },
-          { zh: '客户', py: 'kè hù', vi: 'khách hàng', note: 'khách=客，hàng=行', cognate: true }
-        ]
+        id: 13, stage: 4, mode: 'blind', grid: 5, mascot: '🤝',
+        titleZh: '商务洽谈 · 签约', titleVi: 'Đàm phán & Ký kết',
+        subZh: '3 批共 24 词 · 高频汉越同源商务谈判词', subVi: '24 từ thương mại Hán-Việt',
+        words: mk([
+          ['合同','hé tong','hợp đồng','hợp đồng=合同',1],
+          ['报价','bào jià','báo giá','báo giá=报价',1],
+          ['合作','hé zuò','hợp tác','hợp tác=合作',1],
+          ['准备','zhǔn bèi','chuẩn bị','chuẩn bị=准备',1],
+          ['方案','fāng àn','phương án','phương án=方案',1],
+          ['会议','huì yì','hội nghị','hội nghị=会议',1],
+          ['谈判','tán pàn','đàm phán','đàm phán=谈判',1],
+          ['客户','kè hù','khách hàng','khách=客',1],
+
+          ['批发价','pī fā jià','giá sỉ','大宗拿货价'],
+          ['零售价','líng shòu jià','giá lẻ','门店终端价'],
+          ['订金','dìng jīn','tiền đặt cọc','先付预付款'],
+          ['尾款','wěi kuǎn','tiền còn lại','发货前结清'],
+          ['折扣','zhé kòu','chiết khấu','批量优惠'],
+          ['签名','qiān míng','chữ ký','签字生效'],
+          ['盖章','gài zhāng','đóng dấu','公司公章'],
+          ['代理','dài lǐ','đại lý','đại lý=代理',1],
+
+          ['确认','què rèn','xác nhận','xác nhận=确认',1],
+          ['取消','qǔ xiāo','hủy bỏ','取消订单/会议'],
+          ['截止日期','jié zhǐ rì qī','hạn chót','Deadline'],
+          ['进度','jìn dù','tiến độ','tiến độ=进度',1],
+          ['紧急','jǐn jí','khẩn cấp','khẩn cấp=紧急',1],
+          ['佣金','yòng jīn','hoa hồng','中介提成'],
+          ['会议纪要','huì yì jì yào','biên bản cuộc họp','会后留档'],
+          ['供应商','gōng yìng shāng','nhà cung cấp','上游合作方']
+        ])
       },
       {
-        id: 14, stage: 4, mode: 'pair', grid: 5, mascot: '🚢',
-        titleZh: '物流报关 · 品质', titleVi: 'Vận chuyển & Hải quan',
-        subZh: '外贸工厂验货与发货必备词汇', subVi: 'Thuật ngữ kho vận và kiểm hàng',
-        words: [
-          { zh: '物流', py: 'wù liú', vi: 'vận chuyển', note: '货运流转环节' },
-          { zh: '报关', py: 'bào guān', vi: 'khai báo hải quan', note: '进出口申报' },
-          { zh: '样品', py: 'yàng pǐn', vi: 'mẫu thử', note: '下单前寄样' },
-          { zh: '质量', py: 'zhì liàng', vi: 'chất lượng', note: 'chất lượng=质量(同源)', cognate: true },
-          { zh: '数量', py: 'shù liàng', vi: 'số lượng', note: 'số lượng=数量(同源)', cognate: true },
-          { zh: '交货期', py: 'jiāo huò qī', vi: 'thời hạn giao hàng', note: 'Lead time 核心词' },
-          { zh: '工厂', py: 'gōng chǎng', vi: 'nhà máy', note: '生产基地' },
-          { zh: '包装', py: 'bāo zhuāng', vi: 'đóng gói', note: '运输防损要求' }
-        ]
+        id: 14, stage: 4, mode: 'blind', grid: 5, mascot: '🚢',
+        titleZh: '物流报关 · 仓储', titleVi: 'Logistics & Hải quan',
+        subZh: '3 批共 24 词 · 货运清关、验货与仓管', subVi: '24 từ vận chuyển và kho hàng',
+        words: mk([
+          ['物流','wù liú','vận chuyển','货物流通'],
+          ['报关','bào guān','khai báo hải quan','进出口申报'],
+          ['清关','qīng guān','thông quan','thông quan=通关',1],
+          ['运费','yùn fèi','cước vận chuyển','物流费用'],
+          ['集装箱','jí zhuāng xiāng','container','海运整柜'],
+          ['原产地证','yuán chǎn dì zhèng','chứng nhận xuất xứ','C/O 减税用'],
+          ['海运','hǎi yùn','đường biển','成本低周期长'],
+          ['空运','kōng yùn','đường hàng không','急件空派'],
+
+          ['样品','yàng pǐn','mẫu thử','打样确认'],
+          ['质量','zhì liàng','chất lượng','chất lượng=质量',1],
+          ['数量','shù liàng','số lượng','số lượng=数量',1],
+          ['验货','yàn huò','kiểm hàng','出厂质检'],
+          ['瑕疵','xiá cī','lỗi sản phẩm','不合格项'],
+          ['返工','fǎn gōng','làm lại','质量返修'],
+          ['工厂','gōng chǎng','nhà máy','生产基地'],
+          ['交货期','jiāo huò qī','thời hạn giao hàng','Lead time'],
+
+          ['包装','bāo zhuāng','đóng gói','防震打包'],
+          ['纸箱','zhǐ xiāng','thùng carton','外箱规格'],
+          ['仓库','cāng kù','kho hàng','仓储中心'],
+          ['库存','kù cún','tồn kho','实时货量'],
+          ['入库','rù kù','nhập kho','验收上架'],
+          ['出库','chū kù','xuất kho','拣货发货'],
+          ['托盘','tuō pán','pallet','叉车栈板'],
+          ['装箱单','zhuāng xiāng dān','phiếu đóng gói','Packing list']
+        ])
       },
       {
-        id: 15, stage: 4, mode: 'pair', grid: 5, mascot: '📊',
-        titleZh: '财务电商 · 预算', titleVi: 'Tài chính & Thương mại điện tử',
-        subZh: '利润、市场与跨境直播高频词', subVi: 'Kinh tế, đầu tư và bán hàng online',
-        words: [
-          { zh: '预算', py: 'yù suàn', vi: 'ngân sách', note: '项目资金上限' },
-          { zh: '利润', py: 'lì rùn', vi: 'lợi nhuận', note: 'lợi nhuận=利润(同源)', cognate: true },
-          { zh: '成本', py: 'chéng běn', vi: 'chi phí', note: '核算定价依据' },
-          { zh: '经济', py: 'jīng jì', vi: 'kinh tế', note: 'kinh tế=经济(同源)', cognate: true },
-          { zh: '投资', py: 'tóu zī', vi: 'đầu tư', note: 'đầu tư=投资(同源)', cognate: true },
-          { zh: '市场', py: 'shì chǎng', vi: 'thị trường', note: 'thị trường=市场(同源)', cognate: true },
-          { zh: '订单', py: 'dìng dān', vi: 'đơn hàng', note: 'đơn=单，hàng=货' },
-          { zh: '直播带货', py: 'zhí bō dài huò', vi: 'bán hàng livestream', note: '跨境电商热词' }
-        ]
+        id: 15, stage: 4, mode: 'blind', grid: 5, mascot: '📊',
+        titleZh: '财务电商 · 运营', titleVi: 'Tài chính & Thương mại',
+        subZh: '3 批共 24 词 · 核算、市场与跨境直播', subVi: '24 từ tài chính và bán hàng online',
+        words: mk([
+          ['预算','yù suàn','ngân sách','项目预算'],
+          ['利润','lì rùn','lợi nhuận','lợi nhuận=利润',1],
+          ['成本','chéng běn','chi phí','定价基线'],
+          ['营收','yíng shōu','doanh thu','总收入'],
+          ['现金流','xiàn jīn liú','dòng tiền','资金周转'],
+          ['税务','shuì wù','thuế','thuế=税',1],
+          ['经济','jīng jì','kinh tế','kinh tế=经济',1],
+          ['投资','tóu zī','đầu tư','đầu tư=投资',1],
+
+          ['市场','shì chǎng','thị trường','thị trường=市场',1],
+          ['品牌','pǐn pái','thương hiệu','定位与口碑'],
+          ['版权','bǎn quán','bản quyền','bản quyền=版权',1],
+          ['促销','cù xiāo','khuyến mãi','活动拉新'],
+          ['优惠券','yōu huì quàn','mã giảm giá','领券下单'],
+          ['订单','dìng dān','đơn hàng','店铺成交'],
+          ['客户服务','kè hù fú wù','chăm sóc khách hàng','售后支持'],
+          ['竞争对手','jìng zhēng duì shǒu','đối thủ cạnh tranh','cạnh tranh=竞争',1],
+
+          ['直播带货','zhí bō dài huò','bán hàng livestream','直播电商'],
+          ['流量','liú liàng','lưu lượng truy cập','进店热度'],
+          ['转化率','zhuǎn huà lǜ','tỷ lệ chuyển đổi','下单比例'],
+          ['退货率','tuì huò lǜ','tỷ lệ hoàn hàng','售后监控'],
+          ['粉丝','fěn sī','người theo dõi','社媒关注'],
+          ['爆款','bào kuǎn','sản phẩm bán chạy','引流主力'],
+          ['广告投放','guǎng gào tóu fàng','chạy quảng cáo','付费获客'],
+          ['复购率','fù gòu lǜ','tỷ lệ mua lại','老客留存']
+        ])
       },
       {
         id: 16, stage: 4, mode: 'sentence', grid: 4, mascot: '🎯',
         titleZh: '商务三消 · 成句', titleVi: 'Ghép câu thương mại',
-        subZh: '按地道语序连消 3 个词块完成商务指令', subVi: 'Xếp 3 cụm từ theo trật tự tiếng Trung',
+        subZh: '3 批共 12 组商务与电商高频句型', subVi: '12 câu thương mại chia 3 lượt',
         sentences: [
-          { vi: ['Gửi tôi', 'bảng báo giá', 'mới nhất'], viFull: 'Gửi tôi bảng báo giá mới nhất', zh: ['发给我', '最新', '报价单'], zhPy: ['fā gěi wǒ', 'zuì xīn', 'bào jià dān'], zhFull: '发给我最新报价单', note: '注意：mới nhất(最新)位置前后相反' },
+          { vi: ['Gửi tôi', 'bảng báo giá', 'mới nhất'], viFull: 'Gửi tôi bảng báo giá mới nhất', zh: ['发给我', '最新', '报价单'], zhPy: ['fā gěi wǒ', 'zuì xīn', 'bào jià dān'], zhFull: '发给我最新报价单', note: '修饰语位置前后相反' },
           { vi: ['Chúng tôi', 'cần kiểm tra', 'chất lượng'], viFull: 'Chúng tôi cần kiểm tra chất lượng', zh: ['我们', '需要检查', '质量'], zhPy: ['wǒ men', 'xū yào jiǎn chá', 'zhì liàng'], zhFull: '我们需要检查质量', note: '验货核心句' },
           { vi: ['Xác nhận', 'đơn hàng', 'hôm nay'], viFull: 'Xác nhận đơn hàng hôm nay', zh: ['今天', '确认', '订单'], zhPy: ['jīn tiān', 'què rèn', 'dìng dān'], zhFull: '今天确认订单', note: '中文时间词放前面' },
-          { vi: ['Hợp đồng', 'đã ký', 'xong rồi'], viFull: 'Hợp đồng đã ký xong rồi', zh: ['合同', '已经', '签好了'], zhPy: ['hé tong', 'yǐ jīng', 'qiān hǎo le'], zhFull: '合同已经签好了', note: '签约收尾确认' }
+          { vi: ['Hợp đồng', 'đã ký', 'xong rồi'], viFull: 'Hợp đồng đã ký xong rồi', zh: ['合同', '已经', '签好了'], zhPy: ['hé tong', 'yǐ jīng', 'qiān hǎo le'], zhFull: '合同已经签好了', note: '签约收尾确认' },
+
+          { vi: ['Chúng tôi', 'gửi mẫu thử', 'ngày mai'], viFull: 'Chúng tôi gửi mẫu thử ngày mai', zh: ['我们', '明天', '寄样品'], zhPy: ['wǒ men', 'míng tiān', 'jì yàng pǐn'], zhFull: '我们明天寄样品', note: '寄样确认句' },
+          { vi: ['Thanh toán', 'tiền cọc', 'trước nhé'], viFull: 'Thanh toán tiền cọc trước nhé', zh: ['先付', '订金', '吧'], zhPy: ['xiān fù', 'dìng jīn', 'ba'], zhFull: '先付订金吧', note: '定金沟通' },
+          { vi: ['Hàng hóa', 'đã', 'thông quan rồi'], viFull: 'Hàng hóa đã thông quan rồi', zh: ['货物', '已经', '清关了'], zhPy: ['huò wù', 'yǐ jīng', 'qīng guān le'], zhFull: '货物已经清关了', note: '外贸物流节点' },
+          { vi: ['Chi phí', 'vận chuyển', 'bao nhiêu'], viFull: 'Chi phí vận chuyển bao nhiêu', zh: ['运费', '一共', '多少钱'], zhPy: ['yùn fèi', 'yí gòng', 'duō shao qián'], zhFull: '运费一共多少钱', note: '运费询价' },
+
+          { vi: ['Hạn chót', 'giao hàng', 'tuần sau'], viFull: 'Hạn chót giao hàng tuần sau', zh: ['交货期', '是', '下周'], zhPy: ['jiāo huò qī', 'shì', 'xià zhōu'], zhFull: '交货期是下周', note: '确认排期' },
+          { vi: ['Tỷ lệ', 'chuyển đổi', 'tăng cao'], viFull: 'Tỷ lệ chuyển đổi tăng cao', zh: ['转化率', '提高', '了'], zhPy: ['zhuǎn huà lǜ', 'tí gāo', 'le'], zhFull: '转化率提高了', note: '运营复盘句' },
+          { vi: ['Đơn hàng', 'bị', 'hoàn tiền rồi'], viFull: 'Đơn hàng bị hoàn tiền rồi', zh: ['订单', '已经', '退款了'], zhPy: ['dìng dān', 'yǐ jīng', 'tuì kuǎn le'], zhFull: '订单已经退款了', note: '售后处理' },
+          { vi: ['Cần', 'xác nhận', 'tồn kho ngay'], viFull: 'Cần xác nhận tồn kho ngay', zh: ['现在', '确认', '库存'], zhPy: ['xiàn zài', 'què rèn', 'kù cún'], zhFull: '现在确认库存', note: '仓库核对' }
         ]
       },
       {
-        id: 17, stage: 4, mode: 'boss', grid: 3, timeLimit: 55, mascot: '🍜',
-        titleZh: 'BOSS 战 · 街头点餐', titleVi: 'BOSS · Gọi món thực tế',
-        subZh: '55 秒内按语序连消 3 词回应老板 3 轮提问', subVi: 'Trả lời 3 câu hỏi trong 55 giây',
-        bossZh: '西贡河粉摊老板', bossVi: 'Chủ quán ăn Thượng Hải',
+        id: 17, stage: 4, mode: 'boss', grid: 3, timeLimit: 65, mascot: '🍜',
+        titleZh: 'BOSS 战 · 街头实景', titleVi: 'BOSS · Đời sống thực tế',
+        subZh: '65 秒连消回应 4 轮点餐与打车砍价', subVi: 'Phản xạ 4 tình huống trong 65 giây',
+        bossZh: '西贡街景摊主', bossVi: 'Chủ quán Thượng Hải',
         roundsZhToVi: [
-          { prompt: 'Chào bạn! Bạn ăn gì hôm nay?', promptZh: '你好！你今天吃什么？', parts: ['Cho tôi', 'một bát', 'phở bò'], full: 'Cho tôi một bát phở bò', mean: '给我一碗牛肉河粉' },
+          { prompt: 'Chào bạn! Bạn ăn gì hôm nay?', promptZh: '你好！今天吃什么？', parts: ['Cho tôi', 'một bát', 'phở bò'], full: 'Cho tôi một bát phở bò', mean: '给我一碗牛肉河粉' },
           { prompt: 'Có bỏ rau mùi không?', promptZh: '要不要放香菜？', parts: ['Không', 'bỏ', 'rau mùi'], full: 'Không bỏ rau mùi', mean: '不要放香菜' },
+          { prompt: 'Cái này tám trăm nghìn nhé?', promptZh: '这个八十万越南盾？', parts: ['Đắt quá', 'rẻ hơn', 'chút đi'], full: 'Đắt quá rẻ hơn chút đi', mean: '太贵了，便宜点吧' },
           { prompt: 'Của bạn hết sáu mươi nghìn.', promptZh: '一共六万越南盾。', parts: ['Quét mã', 'thanh toán', 'nhé'], full: 'Quét mã thanh toán nhé', mean: '扫码支付吧' }
         ],
         roundsViToZh: [
           { prompt: '你好！今天想吃点什么？', promptVi: 'Chào bạn! Hôm nay muốn ăn gì?', parts: ['给我', '一碗', '牛肉面'], py: ['gěi wǒ', 'yì wǎn', 'niú ròu miàn'], full: '给我一碗牛肉面', mean: 'Cho tôi một bát mì bò' },
-          { prompt: '冰的还是热的？', promptVi: 'Đồ uống lạnh hay nóng?', parts: ['我要', '一杯', '冰咖啡'], py: ['wǒ yào', 'yì bēi', 'bīng kā fēi'], full: '我要一杯冰咖啡', mean: 'Tôi muốn một ly cà phê đá' },
-          { prompt: '一共三十块。', promptVi: 'Tổng cộng ba mươi tệ.', parts: ['我用', '扫码', '支付'], py: ['wǒ yòng', 'sǎo mǎ', 'zhī fù'], full: '我用扫码支付', mean: 'Tôi quét mã thanh toán' }
+          { prompt: '冰的还是热的？', promptVi: 'Đồ uống lạnh hay nóng?', parts: ['请', '给我', '少放冰'], py: ['qǐng', 'gěi wǒ', 'shǎo fàng bīng'], full: '请给我少放冰', mean: 'Làm ơn cho tôi ít đá' },
+          { prompt: '这件衣服两百块。', promptVi: 'Cái áo này hai trăm tệ.', parts: ['这个', '可以打折', '吗'], py: ['zhè ge', 'kě yǐ dǎ zhé', 'ma'], full: '这个可以打折吗', mean: 'Cái này giảm giá được không?' },
+          { prompt: '一共三十块。', promptVi: 'Tổng cộng ba mươi tệ.', parts: ['我用', '扫码', '付款'], py: ['wǒ yòng', 'sǎo mǎ', 'fù kuǎn'], full: '我用扫码付款', mean: 'Tôi quét mã thanh toán' }
         ]
       },
       {
-        id: 18, stage: 4, mode: 'boss', grid: 3, timeLimit: 60, mascot: '👑',
+        id: 18, stage: 4, mode: 'boss', grid: 3, timeLimit: 70, mascot: '👑',
         titleZh: '终极 BOSS · 跨境外贸', titleVi: 'BOSS cuối · Đàm phán',
-        subZh: '60 秒完成 3 轮商务外贸实景回应', subVi: 'Hoàn thành 3 lượt đàm phán trong 60 giây',
+        subZh: '70 秒完成 4 轮商务外贸与物流交涉', subVi: 'Hoàn thành 4 lượt đàm phán trong 70 giây',
         bossZh: '胡志明市外贸伙伴', bossVi: 'Đối tác cung ứng Thâm Quyến',
         roundsZhToVi: [
-          { prompt: 'Chào đối tác! Lần này cần mấy container?', promptZh: '你好伙伴！这次要几个货柜？', parts: ['Xác nhận', 'đơn hàng', 'hôm nay'], full: 'Xác nhận đơn hàng hôm nay', mean: '今天确认订单' },
+          { prompt: 'Chào đối tác! Lần này đặt bao nhiêu?', promptZh: '你好伙伴！这次要多少？', parts: ['Xác nhận', 'đơn hàng', 'hôm nay'], full: 'Xác nhận đơn hàng hôm nay', mean: '今天确认订单' },
           { prompt: 'Giá mới đã điều chỉnh chưa?', promptZh: '新价格调整好了吗？', parts: ['Gửi tôi', 'bảng báo giá', 'mới nhất'], full: 'Gửi tôi bảng báo giá mới nhất', mean: '发给我最新报价单' },
-          { prompt: 'Khi nào có thể giao hàng?', promptZh: '什么时候可以发货？', parts: ['Chúng tôi', 'cần kiểm tra', 'chất lượng'], full: 'Chúng tôi cần kiểm tra chất lượng', mean: '我们需要检查质量' }
+          { prompt: 'Khi nào có thể giao hàng?', promptZh: '什么时候可以发货？', parts: ['Chúng tôi', 'cần kiểm tra', 'chất lượng'], full: 'Chúng tôi cần kiểm tra chất lượng', mean: '我们需要检查质量' },
+          { prompt: 'Hàng ở hải quan thế nào rồi?', promptZh: '海关那边的货怎么样了？', parts: ['Hàng hóa', 'đã', 'thông quan rồi'], full: 'Hàng hóa đã thông quan rồi', mean: '货物已经清关了' }
         ],
         roundsViToZh: [
           { prompt: '你好！这次准备订多少货？', promptVi: 'Chào bạn! Lần này đặt bao nhiêu hàng?', parts: ['今天', '确认', '订单'], py: ['jīn tiān', 'què rèn', 'dìng dān'], full: '今天确认订单', mean: 'Hôm nay xác nhận đơn hàng' },
           { prompt: '需要最新的价格表吗？', promptVi: 'Có cần bảng giá mới nhất không?', parts: ['发给我', '最新', '报价单'], py: ['fā gěi wǒ', 'zuì xīn', 'bào jià dān'], full: '发给我最新报价单', mean: 'Gửi tôi bảng báo giá mới nhất' },
-          { prompt: '什么时候可以发货？', promptVi: 'Khi nào có thể giao hàng?', parts: ['我们', '需要检查', '质量'], py: ['wǒ men', 'xū yào jiǎn chá', 'zhì liàng'], full: '我们需要检查质量', mean: 'Chúng tôi cần kiểm tra chất lượng' }
+          { prompt: '什么时候可以发货？', promptVi: 'Khi nào có thể giao hàng?', parts: ['我们', '需要检查', '质量'], py: ['wǒ men', 'xū yào jiǎn chá', 'zhì liàng'], full: '我们需要检查质量', mean: 'Chúng tôi cần kiểm tra chất lượng' },
+          { prompt: '这批货清关了吗？', promptVi: 'Lô hàng này thông quan chưa?', parts: ['货物', '已经', '清关了'], py: ['huò wù', 'yǐ jīng', 'qīng guān le'], full: '货物已经清关了', mean: 'Hàng hóa đã thông quan rồi' }
         ]
       }
     ];
@@ -1356,43 +1665,74 @@
       vi: { 1: 'GĐ 1 · Làng Tân Thủ (A1)', 2: 'GĐ 2 · Làng Sơ Cấp (A1)', 3: 'GĐ 3 · Thị Trấn Nâng Cao (A2)', 4: 'GĐ 4 · Đô Thị Thương Mại (B1/B2)' }
     };
 
+    const TOTAL_WORDS = LEVELS.reduce((sum, l) => sum + (l.words ? l.words.length : 0), 0);
+
     // =========================================================================
-    // 3. 游戏状态与核心逻辑（完全无炸弹 / 无闪电清屏）
+    // 3. 游戏状态与分批刷词逻辑（完全无炸弹 / 无闪电清屏）
     // =========================================================================
     const state = {
-      dir: 'zh2vi',        // zh2vi: 中国人学越语 | vi2zh: 越南人学中文
+      dir: 'zh2vi',
       levelIdx: 0,
+      waveIdx: 0,
       colorAid: true,
       pinyinOn: true,
       soundOn: true,
       decodeActive: false,
       decodeTimer: null,
       score: 0,
-      moves: 30,
+      moves: 28,
       hearts: 5,
       combo: 0,
       tiles: [],
       selectedTileId: null,
       hintTileIds: [],
       locked: false,
-      // sentence mode
       sentTargetIdx: 0,
       sentProgress: [],
-      sentCleared: [],
-      // boss mode
       bossRound: 0,
-      bossTimeLeft: 55,
+      bossTimeLeft: 65,
       bossInterval: null,
-      // persistence
-      notebook: JSON.parse(localStorage.getItem('hvm_notebook_v2') || '[]'),
-      clearedLevels: JSON.parse(localStorage.getItem('hvm_cleared_v2') || '{}')
+      activeBatchWords: [],
+      activeBatchSents: [],
+      notebook: JSON.parse(localStorage.getItem('hvm_notebook_v3') || '[]'),
+      waveCleared: JSON.parse(localStorage.getItem('hvm_waves_v3') || '{}')
     };
 
     function isZh2Vi() { return state.dir === 'zh2vi'; }
     function currentLevel() { return LEVELS[state.levelIdx]; }
+    function batchCount(lvl) {
+      if (lvl.words) return Math.ceil(lvl.words.length / 8);
+      if (lvl.sentences) return Math.ceil(lvl.sentences.length / 4);
+      return 1;
+    }
+    function waveKey(dir, lvlId, wIdx) { return `${dir}_${lvlId}_w${wIdx}`; }
     function saveProgress() {
-      localStorage.setItem('hvm_notebook_v2', JSON.stringify(state.notebook.slice(-60)));
-      localStorage.setItem('hvm_cleared_v2', JSON.stringify(state.clearedLevels));
+      localStorage.setItem('hvm_notebook_v3', JSON.stringify(state.notebook.slice(-80)));
+      localStorage.setItem('hvm_waves_v3', JSON.stringify(state.waveCleared));
+    }
+
+    function countMasteredWords() {
+      let count = 0;
+      LEVELS.filter(l => l.words).forEach(l => {
+        const totalW = batchCount(l);
+        for (let w = 0; w < totalW; w++) {
+          if (state.waveCleared[waveKey(state.dir, l.id, w)]) {
+            count += l.words.slice(w * 8, w * 8 + 8).length;
+          }
+        }
+      });
+      return count;
+    }
+
+    function countLevelStars(lvl) {
+      const total = batchCount(lvl);
+      let done = 0;
+      for (let w = 0; w < total; w++) {
+        if (state.waveCleared[waveKey(state.dir, lvl.id, w)]) done++;
+      }
+      if (done === 0) return 0;
+      if (done >= total) return 3;
+      return done >= Math.ceil(total / 2) ? 2 : 1;
     }
 
     function addMistake(itemText, meaning, note) {
@@ -1438,16 +1778,37 @@
       document.getElementById('btnNotebook').textContent = zh ? '📒 错题本' : '📒 Sổ lỗi';
     }
 
+    function renderWaveBar(lvl) {
+      const bar = document.getElementById('waveBar');
+      const total = batchCount(lvl);
+      if (total <= 1) {
+        bar.classList.remove('show');
+        bar.innerHTML = '';
+        return;
+      }
+      const zh = isZh2Vi();
+      bar.classList.add('show');
+      bar.innerHTML = `<span class="wave-label">${zh ? '本关批次' : 'Lượt học'}:</span>`;
+      for (let w = 0; w < total; w++) {
+        const done = !!state.waveCleared[waveKey(state.dir, lvl.id, w)];
+        const pill = document.createElement('button');
+        pill.className = 'wave-pill' + (done ? ' done' : '') + (w === state.waveIdx ? ' active' : '');
+        pill.textContent = (done ? '✓ ' : '') + (zh ? `第${w + 1}批` : `Lượt ${w + 1}`);
+        pill.addEventListener('click', () => loadLevel(state.levelIdx, w));
+        bar.appendChild(pill);
+      }
+    }
+
     function updateStats() {
       const zh = isZh2Vi();
       const lvl = currentLevel();
-      document.getElementById('uiLevelTag').textContent = (zh ? `关卡 ${String(lvl.id).padStart(2,'0')} ▼` : `Màn ${String(lvl.id).padStart(2,'0')} ▼`);
+      document.getElementById('uiLevelTag').textContent = zh ? `关卡 ${String(lvl.id).padStart(2,'0')} ▼` : `Màn ${String(lvl.id).padStart(2,'0')} ▼`;
       document.getElementById('uiLevelSub').textContent = zh ? lvl.titleZh : lvl.titleVi;
       document.getElementById('uiMissionTitle').textContent = zh ? lvl.titleZh : lvl.titleVi;
       document.getElementById('uiMissionDesc').textContent = zh ? lvl.subZh : lvl.subVi;
       document.getElementById('uiMascot').textContent = lvl.mascot || '🦉';
 
-      const stars = state.clearedLevels[`${state.dir}_${lvl.id}`] || 0;
+      const stars = countLevelStars(lvl);
       document.getElementById('uiStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
       document.getElementById('uiScore').textContent = state.score;
       document.getElementById('uiMoves').textContent = (zh ? '步: ' : 'Lượt: ') + state.moves;
@@ -1457,6 +1818,7 @@
       const pct = state.combo > 0 && cMod === 0 ? 100 : Math.round((cMod / 3) * 100);
       document.getElementById('uiComboText').textContent = `${state.combo > 0 && cMod === 0 ? 3 : cMod}/3`;
       document.getElementById('uiComboFill').style.width = pct + '%';
+      renderWaveBar(lvl);
     }
 
     function stopBossTimer() {
@@ -1466,18 +1828,20 @@
       }
     }
 
-    function loadLevel(idx) {
+    function loadLevel(idx, waveIdx = 0) {
       stopBossTimer();
       clearTimeout(state.decodeTimer);
       state.decodeActive = false;
       state.levelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+      const lvl = currentLevel();
+      const maxW = batchCount(lvl) - 1;
+      state.waveIdx = Math.max(0, Math.min(maxW, waveIdx));
+
       state.selectedTileId = null;
       state.hintTileIds = [];
       state.locked = false;
       state.combo = 0;
 
-      const lvl = currentLevel();
-      // 新手村默认开启色标和拼音，初级村庄往后自动关闭色标与脱拐
       state.colorAid = lvl.stage === 1;
       state.pinyinOn = lvl.stage === 1;
       state.moves = lvl.grid === 5 ? 36 : 28;
@@ -1488,23 +1852,22 @@
       bossBar.classList.remove('show');
       sentPanel.classList.remove('show');
 
-      if (lvl.mode === 'pair') {
+      if (lvl.mode === 'pair' || lvl.mode === 'blind') {
         buildPairTiles(lvl);
-        setToast(isZh2Vi() ? '点击一对中越词块配对消除 · 无炸弹真学会' : 'Chạm ghép 2 thẻ Trung-Việt · Không có bom');
+        setToast(isZh2Vi() ? `第 ${state.waveIdx + 1}/${batchCount(lvl)} 批开始 · 无炸弹真学会` : `Lượt ${state.waveIdx + 1}/${batchCount(lvl)} · Không có bom`);
       } else if (lvl.mode === 'sentence') {
         state.sentTargetIdx = 0;
         state.sentProgress = [];
-        state.sentCleared = [];
         sentPanel.classList.add('show');
         buildSentenceTiles(lvl);
-        updateSentencePanel(lvl);
-        setToast(isZh2Vi() ? '按语序依次点选 3 个词块连成完整句子！' : 'Chọn lần lượt 3 thẻ để tạo thành câu hoàn chỉnh!');
+        updateSentencePanel();
+        setToast(isZh2Vi() ? '按语序依次点选 3 个词块连成完整句子！' : 'Chọn lần lượt 3 thẻ theo đúng trật tự câu!');
       } else if (lvl.mode === 'boss') {
         state.bossRound = 0;
-        state.bossTimeLeft = lvl.timeLimit || 55;
+        state.bossTimeLeft = lvl.timeLimit || 65;
         bossBar.classList.add('show');
         buildBossRound(lvl);
-        startBossTimer(lvl);
+        startBossTimer();
         setToast(isZh2Vi() ? '限时实景问答开始！点击提问可重听' : 'Phản xạ giao tiếp tính giờ! Chạm câu hỏi để nghe lại');
       }
 
@@ -1516,32 +1879,42 @@
     function buildPairTiles(lvl) {
       const tiles = [];
       let tid = 0;
-      const baseWords = lvl.words.map((w, i) => ({ ...w, pairId: `p${i}`, review: false }));
+      const sliceWords = lvl.words.slice(state.waveIdx * 8, state.waveIdx * 8 + 8);
+      state.activeBatchWords = sliceWords;
+      const baseWords = sliceWords.map((w, i) => ({ ...w, pairId: `p${i}`, review: false }));
       let pool = baseWords;
 
-      // 初级村庄及进阶 5×5 关卡自动混入 2 组已学复习词 + 5 枚声调陷阱
       if (lvl.grid === 5) {
-        const prevPool = LEVELS.filter(l => l.id < lvl.id && l.words).flatMap(l => l.words);
+        const curZhSet = new Set(sliceWords.map(w => w.zh));
+        const prevPool = LEVELS
+          .flatMap(l => {
+            if (!l.words) return [];
+            if (l.id < lvl.id) return l.words;
+            if (l.id === lvl.id && state.waveIdx > 0) return l.words.slice(0, state.waveIdx * 8);
+            return [];
+          })
+          .filter(w => !curZhSet.has(w.zh));
         const revWords = shuffleArr(prevPool).slice(0, 2).map((w, i) => ({ ...w, pairId: `r${i}`, review: true }));
         pool = [...baseWords, ...revWords];
       }
 
       pool.forEach((w, i) => {
         const colorIdx = i % 8;
-        // 中文块
+        const isBlind = lvl.mode === 'blind' && !w.review;
         tiles.push({
           id: `t${tid++}`, pairId: w.pairId, side: 'zh',
           text: w.zh, py: w.py, note: w.note,
           speakText: w.zh, speakLang: 'zh-CN',
           cognate: !!w.cognate, review: w.review,
+          blind: !isZh2Vi() && isBlind,
           colorIdx, cleared: false, trap: false
         });
-        // 越语块
         tiles.push({
           id: `t${tid++}`, pairId: w.pairId, side: 'vi',
           text: w.vi, py: '', note: w.note,
           speakText: w.vi, speakLang: 'vi-VN',
           cognate: !!w.cognate, review: w.review,
+          blind: isZh2Vi() && isBlind,
           colorIdx, cleared: false, trap: false
         });
       });
@@ -1553,7 +1926,7 @@
             id: `t${tid++}`, pairId: null, side: 'trap',
             text: tr.main, py: tr.py || '', note: tr.note,
             speakText: tr.main, speakLang: isZh2Vi() ? 'vi-VN' : 'zh-CN',
-            cognate: false, review: false,
+            cognate: false, review: false, blind: false,
             colorIdx: 4, cleared: false, trap: true
           });
         });
@@ -1564,7 +1937,9 @@
     function buildSentenceTiles(lvl) {
       const tiles = [];
       let tid = 0;
-      lvl.sentences.forEach((s, si) => {
+      const batch = lvl.sentences.slice(state.waveIdx * 4, state.waveIdx * 4 + 4);
+      state.activeBatchSents = batch;
+      batch.forEach((s, si) => {
         const parts = isZh2Vi() ? s.vi : s.zh;
         const full = isZh2Vi() ? s.viFull : s.zhFull;
         const speakLang = isZh2Vi() ? 'vi-VN' : 'zh-CN';
@@ -1580,13 +1955,13 @@
       state.tiles = shuffleArr(tiles);
     }
 
-    function updateSentencePanel(lvl) {
+    function updateSentencePanel() {
       const idx = state.sentTargetIdx;
-      const targetEl = document.getElementById('uiSentTarget');
-      if (idx >= lvl.sentences.length) return;
-      const s = lvl.sentences[idx];
+      const batch = state.activeBatchSents;
+      if (!batch || idx >= batch.length) return;
+      const s = batch[idx];
       const mean = isZh2Vi() ? s.zhFull : s.viFull;
-      targetEl.textContent = (isZh2Vi() ? `第 ${idx + 1}/${lvl.sentences.length} 句目标：` : `Câu ${idx + 1}/${lvl.sentences.length}: `) + mean;
+      document.getElementById('uiSentTarget').textContent = (isZh2Vi() ? `第 ${idx + 1}/${batch.length} 句目标：` : `Câu ${idx + 1}/${batch.length}: `) + mean;
       for (let i = 0; i < 3; i++) {
         const el = document.getElementById(`slot${i}`);
         if (state.sentProgress[i]) {
@@ -1609,7 +1984,7 @@
       document.getElementById('uiBossName').textContent = `${lvl.mascot} ${isZh2Vi() ? lvl.bossZh : lvl.bossVi}`;
       document.getElementById('uiBossHp').style.width = `${Math.round(((rounds.length - state.bossRound) / rounds.length) * 100)}%`;
       document.getElementById('uiBossTimer').textContent = `⏱️ ${state.bossTimeLeft}s`;
-      document.getElementById('uiBossPrompt').textContent = cur.prompt;
+      document.getElementById('uiBossPrompt').textContent = `🔊 ${cur.prompt}`;
       document.getElementById('uiBossPromptSub').textContent = isZh2Vi() ? cur.promptZh : cur.promptVi;
 
       state.sentProgress = [];
@@ -1617,7 +1992,6 @@
       let tid = 0;
       const speakLang = isZh2Vi() ? 'vi-VN' : 'zh-CN';
 
-      // 3 个正确词块
       cur.parts.forEach((p, pi) => {
         tiles.push({
           id: `b${tid++}`, stepIdx: pi, isCorrectRound: true,
@@ -1627,11 +2001,16 @@
         });
       });
 
-      // 从其他回合中抽 6 个干扰词块凑满 3×3 棋盘
+      const seen = new Set(cur.parts);
       const distractors = rounds
         .filter((_, ri) => ri !== state.bossRound)
-        .flatMap((r, rIdx) => r.parts.map((p, pi) => ({ p, py: (!isZh2Vi() && r.py) ? r.py[pi] : '' })))
-        .filter(x => !cur.parts.includes(x.p));
+        .flatMap(r => r.parts.map((p, pi) => ({ p, py: (!isZh2Vi() && r.py) ? r.py[pi] : '' })))
+        .filter(x => {
+          if (seen.has(x.p)) return false;
+          seen.add(x.p);
+          return true;
+        });
+
       shuffleArr(distractors).slice(0, 6).forEach((d, di) => {
         tiles.push({
           id: `bd${tid++}`, stepIdx: -1, isCorrectRound: false,
@@ -1644,7 +2023,7 @@
       speakText(cur.prompt, isZh2Vi() ? 'vi-VN' : 'zh-CN', 0.95);
     }
 
-    function startBossTimer(lvl) {
+    function startBossTimer() {
       stopBossTimer();
       state.bossInterval = setInterval(() => {
         state.bossTimeLeft -= 1;
@@ -1656,7 +2035,6 @@
       }, 1000);
     }
 
-    // 渲染棋盘
     function renderBoard() {
       const lvl = currentLevel();
       const board = document.getElementById('board');
@@ -1669,12 +2047,12 @@
         btn.dataset.id = t.id;
         if (t.cleared) btn.classList.add('cleared');
         if (t.trap) btn.classList.add('trap');
-        else if (state.colorAid && (lvl.mode === 'pair')) btn.classList.add(`cc-${t.colorIdx}`);
+        else if (t.blind && !state.decodeActive) btn.classList.add('blind');
+        else if (state.colorAid && (lvl.mode === 'pair' || lvl.mode === 'blind')) btn.classList.add(`cc-${t.colorIdx}`);
 
         if (state.selectedTileId === t.id) btn.classList.add('selected');
         if (state.hintTileIds.includes(t.id)) btn.classList.add('hint-glow');
 
-        // 角标
         if (t.trap) {
           const b = document.createElement('span');
           b.className = 'tile-badge badge-trap';
@@ -1692,25 +2070,35 @@
           btn.appendChild(b);
         }
 
-        // 拼音拐杖（越南学中文或开启透视）
         const showPy = (t.py && ((!isZh2Vi() && state.pinyinOn) || state.decodeActive));
-        if (showPy) {
+        if (showPy && !(t.blind && !state.decodeActive)) {
           const pyEl = document.createElement('div');
           pyEl.className = 'tile-py';
           pyEl.textContent = t.py;
           btn.appendChild(pyEl);
         }
 
-        // 主文本始终显示，点按朗读
         const mainEl = document.createElement('div');
         mainEl.className = 'tile-main';
-        mainEl.textContent = t.text;
-        btn.appendChild(mainEl);
-        if (state.decodeActive && t.note) {
+        if (t.blind && !state.decodeActive) {
+          mainEl.textContent = '🔊';
+          mainEl.style.fontSize = '20px';
           const sub = document.createElement('div');
           sub.className = 'tile-sub';
-          sub.textContent = t.note.slice(0, 12);
+          sub.textContent = isZh2Vi() ? '听音' : 'Nghe';
+          btn.appendChild(mainEl);
           btn.appendChild(sub);
+        } else {
+          mainEl.textContent = t.text;
+          if (t.text.length >= 20) mainEl.classList.add('xlong');
+          else if (t.text.length >= 12) mainEl.classList.add('long');
+          btn.appendChild(mainEl);
+          if (state.decodeActive && t.note) {
+            const sub = document.createElement('div');
+            sub.className = 'tile-sub';
+            sub.textContent = t.note.slice(0, 12);
+            btn.appendChild(sub);
+          }
         }
 
         btn.addEventListener('click', () => handleTileClick(t));
@@ -1727,12 +2115,11 @@
       }
     }
 
-    // 学习型 COMBO ×3 奖励：绝不炸掉生词，而是高亮点亮一组未消除生词并慢读一遍
     function triggerLearningCombo() {
       playChime('combo');
       state.score += 30;
       const lvl = currentLevel();
-      if (lvl.mode === 'pair') {
+      if (lvl.mode === 'pair' || lvl.mode === 'blind') {
         const rem = state.tiles.filter(t => !t.cleared && !t.trap);
         if (rem.length >= 2) {
           const sample = rem[0];
@@ -1741,7 +2128,7 @@
             state.hintTileIds = [sample.id, partner.id];
             const targetTile = isZh2Vi() ? (sample.side === 'vi' ? sample : partner) : (sample.side === 'zh' ? sample : partner);
             speakText(targetTile.speakText, targetTile.speakLang, 0.72);
-            setToast(`✨ ${isZh2Vi() ? 'COMBO ×3！已点亮生词提示并慢读' : 'COMBO ×3! Đã gợi mở 1 cặp từ khó'}: ${targetTile.note || targetTile.text}`);
+            setToast(`✨ ${isZh2Vi() ? 'COMBO ×3！已点亮生词并慢读' : 'COMBO ×3! Đã gợi mở cặp từ'}: ${targetTile.note || targetTile.text}`);
             renderBoard();
           }
         }
@@ -1753,21 +2140,15 @@
     function handleTileClick(tile) {
       if (state.locked || tile.cleared) return;
       const lvl = currentLevel();
-
-      // 读出当前点击词块发音
       speakText(tile.speakText, tile.speakLang, lvl.stage === 1 ? 0.85 : 0.95);
 
-      if (lvl.mode === 'pair') {
-        handlePairClick(tile, lvl);
-      } else if (lvl.mode === 'sentence') {
-        handleSentenceClick(tile, lvl);
-      } else if (lvl.mode === 'boss') {
-        handleBossClick(tile, lvl);
-      }
+      if (lvl.mode === 'pair' || lvl.mode === 'blind') handlePairClick(tile);
+      else if (lvl.mode === 'sentence') handleSentenceClick(tile);
+      else if (lvl.mode === 'boss') handleBossClick(tile, lvl);
       updateStats();
     }
 
-    function handlePairClick(tile, lvl) {
+    function handlePairClick(tile) {
       if (tile.trap) {
         playChime('wrong');
         state.combo = 0;
@@ -1777,7 +2158,7 @@
         addMistake(tile.text, isZh2Vi() ? '声调陷阱' : 'Bẫy thanh điệu', tile.note);
         setToast(`⚠️ ${tile.note}`);
         if (state.hearts <= 0 || state.moves <= 0) {
-          showEndModal(false, isZh2Vi() ? '爱心或步数用完啦，去错题本看看再挑战！' : 'Hết tim hoặc lượt đi, hãy xem Sổ lỗi nhé!');
+          showEndModal(false, isZh2Vi() ? '爱心或步数用完啦，看看错题本再挑战！' : 'Hết tim hoặc lượt đi, hãy xem Sổ lỗi nhé!');
         }
         return;
       }
@@ -1800,7 +2181,6 @@
       state.moves = Math.max(0, state.moves - 1);
 
       if (prev && prev.pairId === tile.pairId && prev.side !== tile.side) {
-        // 配对成功
         playChime('match');
         prev.cleared = true;
         tile.cleared = true;
@@ -1808,8 +2188,7 @@
         state.combo += 1;
         state.score += 20 + state.combo * 5;
         const targetT = isZh2Vi() ? (tile.side === 'vi' ? tile : prev) : (tile.side === 'zh' ? tile : prev);
-        setToast(`✅ ${prev.text} ↔ ${tile.text} · ${targetT.note || ''}`);
-
+        setToast(`✅ ${prev.text} ↔ ${tile.text}${targetT.note ? ' · ' + targetT.note : ''}`);
         if (state.combo > 0 && state.combo % 3 === 0) triggerLearningCombo();
         renderBoard();
 
@@ -1819,27 +2198,30 @@
           renderBoard();
           setTimeout(() => showEndModal(true), 320);
         } else if (state.moves <= 0) {
-          showEndModal(false, isZh2Vi() ? '步数用完啦，重来一次更熟练！' : 'Hết lượt đi rồi, thử lại nhé!');
+          showEndModal(false, isZh2Vi() ? '步数用完啦，再刷一次就熟透了！' : 'Hết lượt đi rồi, thử lại nhé!');
         }
       } else {
-        // 配对错误
         playChime('wrong');
         state.combo = 0;
         state.hearts = Math.max(0, state.hearts - 1);
         flashWrong(prev ? prev.id : tile.id);
         flashWrong(tile.id);
-        const wordHint = lvl.words.find(w => `p${lvl.words.indexOf(w)}` === (prev && prev.pairId));
-        if (wordHint) addMistake(wordHint.zh, wordHint.vi, wordHint.note);
+        if (prev && prev.pairId && prev.pairId.startsWith('p')) {
+          const wIdx = Number(prev.pairId.slice(1));
+          const wordHint = state.activeBatchWords[wIdx];
+          if (wordHint) addMistake(wordHint.zh, wordHint.vi, wordHint.note);
+        }
         setToast(isZh2Vi() ? '❌ 不匹配，再听一次读音确认' : '❌ Chưa khớp, nghe lại phát âm nhé');
         renderBoard();
         if (state.hearts <= 0 || state.moves <= 0) {
-          showEndModal(false, isZh2Vi() ? '再温习一下本关词表吧！' : 'Xem lại từ vựng màn này rồi thử tiếp nhé!');
+          showEndModal(false, isZh2Vi() ? '点开本关词表温习一下再来吧！' : 'Xem lại từ vựng rồi thử tiếp nhé!');
         }
       }
     }
 
-    function handleSentenceClick(tile, lvl) {
-      const targetS = lvl.sentences[state.sentTargetIdx];
+    function handleSentenceClick(tile) {
+      const batch = state.activeBatchSents;
+      const targetS = batch[state.sentTargetIdx];
       const expectedStep = state.sentProgress.length;
       if (tile.sentIdx === state.sentTargetIdx && tile.stepIdx === expectedStep) {
         playChime('match');
@@ -1848,7 +2230,7 @@
         state.combo += 1;
         state.score += 15;
         state.hintTileIds = [];
-        updateSentencePanel(lvl);
+        updateSentencePanel();
         renderBoard();
 
         if (state.sentProgress.length === 3) {
@@ -1859,10 +2241,10 @@
           if (state.combo > 0 && state.combo % 3 === 0) triggerLearningCombo();
           state.sentTargetIdx += 1;
           state.sentProgress = [];
-          if (state.sentTargetIdx >= lvl.sentences.length) {
+          if (state.sentTargetIdx >= batch.length) {
             setTimeout(() => showEndModal(true), 450);
           } else {
-            setTimeout(() => updateSentencePanel(lvl), 400);
+            setTimeout(() => updateSentencePanel(), 400);
           }
         }
       } else {
@@ -1922,7 +2304,7 @@
     // =========================================================================
     function useHint() {
       const lvl = currentLevel();
-      if (lvl.mode === 'pair') {
+      if (lvl.mode === 'pair' || lvl.mode === 'blind') {
         const rem = state.tiles.filter(t => !t.cleared && !t.trap);
         if (rem.length < 2) return;
         const first = rem[0];
@@ -1953,7 +2335,7 @@
     function useSlow() {
       if (lastSpoken.text) {
         speakText(lastSpoken.text, lastSpoken.lang, 0.7);
-        setToast(`🐢 ${isZh2Vi() ? '已按 0.7× 慢速重读：' : 'Phát chậm 0.7×: '}${lastSpoken.text}`);
+        setToast(`🐢 ${isZh2Vi() ? '0.7× 慢速重读：' : 'Phát chậm 0.7×: '}${lastSpoken.text}`);
       } else {
         useHint();
       }
@@ -1971,7 +2353,7 @@
       clearTimeout(state.decodeTimer);
       state.decodeActive = true;
       renderBoard();
-      setToast(isZh2Vi() ? '💡 已透视拼音/词根（6 秒）' : '💡 Đã hiện Pinyin/Hán-Việt trong 6 giây');
+      setToast(isZh2Vi() ? '💡 已透视拼音/词根与盲听文字（6 秒）' : '💡 Đã hiện Pinyin/Hán-Việt trong 6 giây');
       state.decodeTimer = setTimeout(() => {
         state.decodeActive = false;
         renderBoard();
@@ -1979,7 +2361,7 @@
     }
 
     // =========================================================================
-    // 5. 弹窗：选关 / 词表 / 错题本 / 结算
+    // 5. 弹窗：选关 / 全词表 / 错题本 / 结算
     // =========================================================================
     function openModal(title, htmlContent) {
       document.getElementById('modalTitle').textContent = title;
@@ -1993,15 +2375,20 @@
 
     function showLevelsModal() {
       const zh = isZh2Vi();
-      let html = '';
+      const mastered = countMasteredWords();
+      let html = `<div class="progress-summary">${zh ? `已攻克词库：${mastered} / ${TOTAL_WORDS} 词` : `Tiến độ từ vựng: ${mastered} / ${TOTAL_WORDS} từ`}</div>`;
       [1, 2, 3, 4].forEach(st => {
         html += `<div class="stage-label">${STAGE_NAMES[zh ? 'zh' : 'vi'][st]}</div><div class="lvl-grid">`;
         LEVELS.filter(l => l.stage === st).forEach(l => {
           const i = LEVELS.indexOf(l);
-          const stars = state.clearedLevels[`${state.dir}_${l.id}`] || 0;
+          const stars = countLevelStars(l);
+          const totalB = batchCount(l);
+          const meta = l.words ? `${l.words.length}${zh ? '词' : ' từ'} · ${totalB}${zh ? '批' : ' lượt'}`
+            : l.sentences ? `${l.sentences.length}${zh ? '句' : ' câu'} · ${totalB}${zh ? '批' : ' lượt'}`
+            : `${getBossRounds(l).length}${zh ? '轮 BOSS' : ' lượt BOSS'}`;
           html += `<button class="lvl-item ${i === state.levelIdx ? 'current' : ''}" data-lvl="${i}">
-            ${l.mascot} ${zh ? l.id + '. ' + l.titleZh : l.id + '. ' + l.titleVi}
-            <small>${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</small>
+            ${l.mascot} ${l.id}. ${zh ? l.titleZh : l.titleVi}
+            <small>${meta} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</small>
           </button>`;
         });
         html += '</div>';
@@ -2010,7 +2397,7 @@
       document.querySelectorAll('#modalBody .lvl-item').forEach(btn => {
         btn.addEventListener('click', () => {
           closeModal();
-          loadLevel(Number(btn.dataset.lvl));
+          loadLevel(Number(btn.dataset.lvl), 0);
         });
       });
     }
@@ -2020,37 +2407,48 @@
       const zh = isZh2Vi();
       let html = '';
       if (lvl.words) {
-        lvl.words.forEach((w, idx) => {
-          html += `<div class="vocab-row">
-            <div>
-              <div style="font-weight:900;">${w.zh} <span style="color:#8b5a2b;font-weight:700;font-size:10.5px;">${w.py}</span> ↔ <span style="color:#165436;">${w.vi}</span></div>
-              <div style="font-size:10px;color:#6c4a2e;">${w.note || ''}</div>
-            </div>
-            <button data-idx="${idx}">🔊</button>
-          </div>`;
-        });
+        const totalW = batchCount(lvl);
+        for (let w = 0; w < totalW; w++) {
+          const done = !!state.waveCleared[waveKey(state.dir, lvl.id, w)];
+          html += `<div class="batch-head">${zh ? `第 ${w + 1} 批` : `Lượt ${w + 1}`}${done ? ' ✓' : ''}</div>`;
+          lvl.words.slice(w * 8, w * 8 + 8).forEach((item, offset) => {
+            const idx = w * 8 + offset;
+            html += `<div class="vocab-row">
+              <div>
+                <div style="font-weight:900;">${item.zh} <span style="color:#8b5a2b;font-weight:700;font-size:10px;">${item.py}</span> ↔ <span style="color:#165436;">${item.vi}</span></div>
+                <div style="font-size:10px;color:#6c4a2e;">${item.note || ''}</div>
+              </div>
+              <button data-idx="${idx}">🔊</button>
+            </div>`;
+          });
+        }
       } else if (lvl.sentences) {
-        lvl.sentences.forEach((s, idx) => {
-          html += `<div class="vocab-row">
-            <div>
-              <div style="font-weight:900;">${s.zhFull}</div>
-              <div style="font-size:11px;color:#165436;">${s.viFull}</div>
-            </div>
-            <button data-sidx="${idx}">🔊</button>
-          </div>`;
-        });
+        const totalW = batchCount(lvl);
+        for (let w = 0; w < totalW; w++) {
+          html += `<div class="batch-head">${zh ? `第 ${w + 1} 批` : `Lượt ${w + 1}`}</div>`;
+          lvl.sentences.slice(w * 4, w * 4 + 4).forEach((s, offset) => {
+            const idx = w * 4 + offset;
+            html += `<div class="vocab-row">
+              <div>
+                <div style="font-weight:900;">${s.zhFull}</div>
+                <div style="font-size:10.5px;color:#165436;">${s.viFull}</div>
+              </div>
+              <button data-sidx="${idx}">🔊</button>
+            </div>`;
+          });
+        }
       } else if (lvl.mode === 'boss') {
         getBossRounds(lvl).forEach((r, idx) => {
           html += `<div class="vocab-row">
             <div>
               <div style="font-weight:900;">${r.prompt}</div>
-              <div style="font-size:11px;color:#165436;">→ ${r.full} (${r.mean})</div>
+              <div style="font-size:10.5px;color:#165436;">→ ${r.full} (${r.mean})</div>
             </div>
             <button data-bidx="${idx}">🔊</button>
           </div>`;
         });
       }
-      openModal(zh ? '本关词表（点击听原音）' : 'Từ vựng màn này', html);
+      openModal(zh ? `本关词表（共 ${lvl.words ? lvl.words.length + ' 词' : lvl.sentences ? lvl.sentences.length + ' 句' : getBossRounds(lvl).length + ' 轮'}）` : 'Từ vựng màn này', html);
       document.querySelectorAll('#modalBody button[data-idx]').forEach(btn => {
         btn.addEventListener('click', () => {
           const w = lvl.words[Number(btn.dataset.idx)];
@@ -2102,28 +2500,40 @@
       const lvl = currentLevel();
       if (win) {
         playChime('win');
-        const stars = state.hearts >= 4 ? 3 : state.hearts >= 2 ? 2 : 1;
-        const key = `${state.dir}_${lvl.id}`;
-        state.clearedLevels[key] = Math.max(state.clearedLevels[key] || 0, stars);
+        state.waveCleared[waveKey(state.dir, lvl.id, state.waveIdx)] = true;
         saveProgress();
-        const hasNext = state.levelIdx < LEVELS.length - 1;
-        openModal(zh ? '🎉 关卡完成！' : '🎉 Hoàn thành!', `
-          <div style="text-align:center;font-size:28px;margin:8px 0;">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
-          <div style="text-align:center;font-size:13px;font-weight:800;margin-bottom:8px;">${zh ? '得分' : 'Điểm'}: ${state.score}</div>
-          <button class="primary-btn" id="btnEndAction">${hasNext ? (zh ? '进入下一关 →' : 'Màn tiếp theo →') : (zh ? '重玩本关' : 'Chơi lại')}</button>
+        const totalB = batchCount(lvl);
+        const hasNextWave = state.waveIdx < totalB - 1;
+        const hasNextLevel = state.levelIdx < LEVELS.length - 1;
+        const stars = countLevelStars(lvl);
+        const btnLabel = hasNextWave
+          ? (zh ? `继续第 ${state.waveIdx + 2}/${totalB} 批新词 →` : `Sang lượt ${state.waveIdx + 2}/${totalB} →`)
+          : hasNextLevel ? (zh ? '本关全通！进入下一关 →' : 'Qua màn tiếp theo →')
+          : (zh ? '全部通关！重玩本关' : 'Chơi lại');
+        const info = hasNextWave
+          ? (zh ? `已完成本关第 ${state.waveIdx + 1}/${totalB} 批 · 总进度 ${countMasteredWords()}/${TOTAL_WORDS} 词` : `Xong lượt ${state.waveIdx + 1}/${totalB} · Tiến độ ${countMasteredWords()}/${TOTAL_WORDS} từ`)
+          : (zh ? `本关全部词汇已通关 · 总进度 ${countMasteredWords()}/${TOTAL_WORDS} 词` : `Hoàn thành toàn bộ màn · ${countMasteredWords()}/${TOTAL_WORDS} từ`);
+
+        openModal(zh ? '🎉 挑战完成！' : '🎉 Hoàn thành!', `
+          <div style="text-align:center;font-size:28px;margin:6px 0;">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <div style="text-align:center;font-size:12px;color:#5d432c;margin-bottom:6px;">${info}</div>
+          <div style="text-align:center;font-size:13px;font-weight:900;margin-bottom:6px;">${zh ? '得分' : 'Điểm'}: ${state.score}</div>
+          <button class="primary-btn" id="btnEndAction">${btnLabel}</button>
         `);
         document.getElementById('btnEndAction').addEventListener('click', () => {
           closeModal();
-          loadLevel(hasNext ? state.levelIdx + 1 : state.levelIdx);
+          if (hasNextWave) loadLevel(state.levelIdx, state.waveIdx + 1);
+          else if (hasNextLevel) loadLevel(state.levelIdx + 1, 0);
+          else loadLevel(state.levelIdx, 0);
         });
       } else {
         openModal(zh ? '再接再厉' : 'Thử lại nhé', `
           <div style="text-align:center;font-size:13px;padding:10px 0;">${msg || ''}</div>
-          <button class="primary-btn" id="btnRetry">${zh ? '重新挑战本关' : 'Chơi lại màn này'}</button>
+          <button class="primary-btn" id="btnRetry">${zh ? '重新挑战本批' : 'Chơi lại lượt này'}</button>
         `);
         document.getElementById('btnRetry').addEventListener('click', () => {
           closeModal();
-          loadLevel(state.levelIdx);
+          loadLevel(state.levelIdx, state.waveIdx);
         });
       }
     }
@@ -2133,7 +2543,7 @@
     // =========================================================================
     document.getElementById('btnDir').addEventListener('click', () => {
       state.dir = isZh2Vi() ? 'vi2zh' : 'zh2vi';
-      loadLevel(state.levelIdx);
+      loadLevel(state.levelIdx, state.waveIdx);
     });
     document.getElementById('btnColor').addEventListener('click', () => {
       state.colorAid = !state.colorAid;
@@ -2172,10 +2582,9 @@
       }
     });
 
-    // 启动
     if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
     loadAudioManifest();
-    loadLevel(0);
+    loadLevel(0, 0);
   </script>
 </body>
 </html>
