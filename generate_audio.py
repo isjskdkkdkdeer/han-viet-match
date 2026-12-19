@@ -113,6 +113,51 @@ def extract_texts(html: str) -> dict:
         for part in re.findall(r'"([^"]+)"', vi_pool):
             add("vi", part)
 
+
+    # ---- 新版数据结构（单引号）：词条 { zh: '...', py: '...', vi: '...' } ----
+    for zh, vi in re.findall(
+        r"\{\s*zh:\s*['\"]([^'\"]+)['\"],\s*py:\s*['\"][^'\"]*['\"],\s*vi:\s*['\"]([^'\"]+)['\"]",
+        html,
+    ):
+        add("zh", zh)
+        add("vi", vi)
+
+    # 新版整句：zhFull / viFull（单/双引号）
+    for zh in re.findall(r"zhFull:\s*['\"]([^'\"]+)['\"]", html):
+        add("zh", zh)
+    for vi in re.findall(r"viFull:\s*['\"]([^'\"]+)['\"]", html):
+        add("vi", vi)
+
+    # 新版成句词块数组：vi: [...] / zh: [...]（zhPy 数组不会误匹配）
+    for lang, field in (("vi", "vi"), ("zh", "zh")):
+        for arr in re.findall(r"\b" + field + r":\s*\[([^\]]*)\]", html):
+            for part in re.findall(r"['\"]([^'\"]+)['\"]", arr):
+                add(lang, part)
+
+    # 新版声调陷阱：TONE_TRAPS.zh2vi 的 main 是越南语，vi2zh 的 main 是中文
+    trap_m = re.search(
+        r"const TONE_TRAPS = \{\s*zh2vi:\s*\[(.*?)\],\s*vi2zh:\s*\[(.*?)\]\s*\};",
+        html, re.S,
+    )
+    if trap_m:
+        for main in re.findall(r"main:\s*['\"]([^'\"]+)['\"]", trap_m.group(1)):
+            add("vi", main)
+        for main in re.findall(r"main:\s*['\"]([^'\"]+)['\"]", trap_m.group(2)):
+            add("zh", main)
+
+    # 新版 BOSS：roundsZhToVi 的 prompt/parts/full 是越南语，
+    # roundsViToZh 的 prompt/parts/full 是中文（promptZh/promptVi/mean 只显示不朗读）
+    for vi_block, zh_block in re.findall(
+        r"roundsZhToVi:\s*\[(.*?)\],\s*roundsViToZh:\s*\[(.*?)\]\s*\}",
+        html, re.S,
+    ):
+        for lang, block in (("vi", vi_block), ("zh", zh_block)):
+            for text in re.findall(r"\b(?:prompt|full):\s*['\"]([^'\"]+)['\"]", block):
+                add(lang, text)
+            for arr in re.findall(r"parts:\s*\[([^\]]*)\]", block):
+                for part in re.findall(r"['\"]([^'\"]+)['\"]", arr):
+                    add(lang, part)
+
     return texts
 
 
